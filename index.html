@@ -315,6 +315,19 @@ body.pm .dayh .tag{color:#FCFCFC}
 .memo .newtag{background:var(--hl);color:var(--ink);font-size:11px;padding:1px 5px;font-weight:700}
 body.light .memo .newtag{color:#FCFCFC}
 textarea.inp{resize:none;height:110px;line-height:1.5}
+/* 메모 채팅 보기 (#memo) */
+.chatv{height:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;background:var(--panel);border-left:var(--px) solid var(--line);border-right:var(--px) solid var(--line)}
+.chath{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:3px solid var(--line)}
+.chath h3{margin:0;flex:1;font-size:18px}
+.chatl{flex:1;overflow-y:auto;padding:10px 12px 24px;display:flex;flex-direction:column;gap:3px;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
+.cday{align-self:center;color:var(--faint);font-size:12px;margin:14px 0 6px}
+.cmsg{display:flex;flex-direction:column;align-items:flex-start;max-width:78%}
+.cmsg.me{align-self:flex-end;align-items:flex-end}
+.cmsg .who{font-size:12px;color:var(--muted);margin:8px 0 2px 10px}
+.bub{padding:8px 13px;border-radius:18px!important;background:#3A3A3C;color:#FCFCFC;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+body.light .bub{background:#E9E9EB;color:#000}
+.cmsg.me .bub{background:#0A84FF;color:#FCFCFC}
+.cmsg .meta{font-size:11px;color:var(--faint);margin:2px 8px 4px}
 /* fx */
 .burst{position:fixed;pointer-events:none;font-size:26px;font-weight:700;z-index:50;animation:fly 1.2s steps(10) forwards;text-shadow:3px 3px 0 #000}
 @keyframes fly{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
@@ -392,8 +405,9 @@ var xpPend={};            // "date|taskId" -> bool  (아이 루틴: 트랜잭션
 var THEME=(function(){try{return localStorage.getItem("famdash_theme")||"light"}catch(e){return "light"}})();
 var memoIds=null;
 var memoSeen=(function(){try{return +localStorage.getItem("famdash_memoSeen")||0}catch(e){return 0}})();
-var ui={menu:null,pet:null,evolve:null,side:"sched",memo:null,memoSel:null,slot:null,edit:false,open:false,adding:null,addEmoji:"✅",addText:"",naming:null,picking:null,evSel:null,ev:null};
+var ui={chat:location.hash==="#memo",menu:null,pet:null,evolve:null,side:"sched",memo:null,memoSel:null,slot:null,edit:false,open:false,adding:null,addEmoji:"✅",addText:"",naming:null,picking:null,evSel:null,ev:null};
 var syncMsg="";
+var ME=(function(){try{return localStorage.getItem("famdash_me")||""}catch(e){return ""}})();
 
 /* ---------- utils ---------- */
 function pad(n){return (n<10?"0":"")+n}
@@ -433,6 +447,7 @@ function render(){
     root.innerHTML='<div class="msg"><div>'+g+'</div></div>';
     return;
   }
+  if(ui.chat){root.innerHTML=renderChat();var cl=root.querySelector(".chatl");if(cl)cl.scrollTop=cl.scrollHeight;return}
   var tk=todayKey();
   var h='<div class="app">'+renderSide(tk)+'<main class="main">'+
     '<div class="top"><div class="slots">'+
@@ -486,7 +501,7 @@ function renderSide(tk){
   var unread=memos.filter(function(m){return m.at>memoSeen}).length;
   h+='<section class="sched"><div class="sh tabs"><button class="stab'+(ui.side==="sched"?" on":"")+'" data-a="sideTab" data-v="sched">일정</button>'+
      '<button class="stab'+(ui.side==="memo"?" on":"")+'" data-a="sideTab" data-v="memo">메모'+(unread&&ui.side!=="memo"?'<b class="badge">'+unread+'</b>':'')+'</button>'+
-     '<button class="plus" data-a="'+(ui.side==="memo"?"memoNew":"evNew")+'">＋ '+(ui.side==="memo"?"메모":"일정")+'</button></div>'+
+     (ui.side==="memo"?'<button class="plus" data-a="chatOpen" aria-label="메모 채팅처럼 보기">💬</button>':'')+'<button class="plus" data-a="'+(ui.side==="memo"?"memoNew":"evNew")+'">＋ '+(ui.side==="memo"?"메모":"일정")+'</button></div>'+
      (ui.side==="memo"?'<div class="memos">'+renderMemos()+'</div>':'<div class="calbar"><button class="tool" data-a="calOpen">📅 달력 보기</button></div><div class="evs">'+renderEvents(tk)+'</div>')+'</section></aside>';
   return h;
 }
@@ -623,6 +638,22 @@ function renderMemos(){
       '<button class="like'+((m.likes||0)>0?" on":"")+'" data-a="memoLike" data-id="'+esc(m.id)+'">♥ '+(m.likes||0)+'</button></div></div>';
   }).join("");
 }
+// 메모만 아이메시지처럼: 오래된 것 위, 새 것 아래. "나"로 고른 사람 메모는 오른쪽 파란 말풍선
+function renderChat(){
+  var l=memos.slice().sort(function(a,b){return a.at-b.at}),day="",prev="",b="";
+  l.forEach(function(m){
+    var d=new Date(m.at),dk=keyOf(d),f=memberById(m.from),me=!!ME&&m.from===ME;
+    if(dk!==day){day=dk;prev="";b+='<div class="cday">'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+DAYS[d.getDay()]+'요일</div>'}
+    var to=(m.to||[]).map(function(id){var x=memberById(id);return x?x.name:""}).filter(Boolean).join(", ");
+    b+='<div class="cmsg'+(me?" me":"")+'">'+(me||prev===m.from?'':'<div class="who">'+(f?esc(f.emoji)+' '+esc(f.name):"💬 가족")+'</div>')+
+      '<div class="bub">'+esc(m.text)+'</div><div class="meta">→ '+esc(to||"모두")+' · '+pad(d.getHours())+':'+pad(d.getMinutes())+((m.likes||0)?' · ♥ '+m.likes:'')+'</div></div>';
+    prev=m.from;
+  });
+  return '<div class="chatv"><div class="chath"><button class="tool" data-a="chatClose">◀ 보드</button><h3>💬 가족 메모</h3><button class="plus" data-a="memoNew">＋ 메모</button>'+
+    '<div class="chips" style="width:100%"><span class="fl" style="margin:0">나는</span>'+members().map(function(x){return '<button class="chipb'+(ME===x.id?" on":"")+'" data-a="chatMe" data-v="'+x.id+'">'+esc(x.emoji)+' '+esc(x.name)+'</button>'}).join("")+'</div></div>'+
+    '<div class="chatl">'+(b||'<div class="noev" style="margin:auto">아직 메모가 없어요</div>')+'</div></div>';
+}
+window.addEventListener("hashchange",function(){ui.chat=location.hash==="#memo";if(ui.chat)markSeen();render()});
 function markSeen(){memoSeen=Date.now();try{localStorage.setItem("famdash_memoSeen",String(memoSeen))}catch(e){}}
 function renderMemoModal(){
   var m=ui.memo;
@@ -884,6 +915,9 @@ root.addEventListener("click",function(e){
   if(a==="evNew"){openEv();return}
   if(a==="theme"){THEME=THEME==="light"?"dark":"light";try{localStorage.setItem("famdash_theme",THEME)}catch(err){}render();focusSel('.ddm [data-a="theme"]');return}
   if(a==="sideTab"){if(v==="memo"&&ui.side!=="memo"){ui.seenAtOpen=memoSeen;markSeen()}ui.side=v;render();return}
+  if(a==="chatOpen"){location.hash="memo";return}
+  if(a==="chatClose"){location.hash="";return}
+  if(a==="chatMe"){ME=ME===v?"":v;try{localStorage.setItem("famdash_me",ME)}catch(err){}render();return}
   if(a==="memoNew"){ui.memo={from:null,to:[],text:""};renderModal();setTimeout(function(){var t=modal.querySelector("#mT");if(t)t.focus()},50);return}
   if(a==="memoEdit"){var me=memos.find(function(x){return x.id===id});if(!me)return;ui.memo={id:id,from:me.from,to:(me.to||[]).slice(),text:me.text};renderModal();return}
   if(a==="memoTap"){ui.memoSel=ui.memoSel===id?null:id;render();return}
@@ -992,7 +1026,7 @@ function start(){
     var fresh=memoIds?memos.filter(function(m){return !memoIds[m.id]}):[];
     memoIds={};memos.forEach(function(m){memoIds[m.id]=1});
     if(fresh.length){var fm=memberById(fresh[0].from);toast("💌 "+(fm?fm.name+"의 ":"")+"새 메모가 왔어요")}
-    if(ui.side==="memo"){markSeen()}
+    if(ui.side==="memo"||ui.chat){markSeen()}
     render();
   },function(){});
   subscribeDaily();
