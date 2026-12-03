@@ -88,7 +88,7 @@ input{font:inherit;color:inherit}
 .wxc .tp .lo{color:var(--lo)}
 .wxc .tp .hi{color:var(--hi)}
 .wxc .sk{font-size:14px}
-.wxc .pp{font-size:12px;color:var(--muted)}
+.wxc .pp{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wxc.na{color:var(--muted);font-size:13px;justify-content:center;text-align:center}
 body.light.am .sync{color:#000}
 body.light.pm .sync{color:#FCFCFC}
@@ -341,7 +341,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, collection, query, where, onSnapshot, setDoc, updateDoc, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { XP_PER_TASK, STAGES, shownStage, toNext, stagePct, toggleTask } from "./pet.js";
-import { seoul, themeOf, THEMES, hhmm, readKo, handDeg, untilKo, nextEvent } from "./clock.js";
+import { seoul, themeOf, THEMES, hhmm, readKo, handDeg, nextEvent } from "./clock.js";
 import { firebaseConfig, WEATHER } from "./firebase-config.js";
 
 /* Firestore를 대시보드가 쓰는 간단한 db 형태로 감싸는 어댑터 */
@@ -477,11 +477,11 @@ function renderSide(tk,slot){
      '<div class="memos">'+renderMemos(tk,slot)+'</div></section></aside>';
   return h;
 }
-// 오늘 가장 가까운 일정까지 남은 시간 (시계가 1분마다 다시 그림)
+// 오늘 가장 가까운 다음 일정의 시간·내용 (시계가 1분마다 다시 그림)
 function nextInner(tk){
   var t=seoul(),n=nextEvent(events,tk,t.h*60+t.mi);
   if(!n)return "";
-  return '⏰ <b>'+esc(n.e.t)+'</b>'+(n.left?'까지 '+untilKo(n.left):' 시작!');
+  return '⏰ <b>'+esc(n.e.time)+'</b> '+esc(n.e.t);
 }
 function wxCard(label,k){
   var d=weather&&Array.isArray(weather.days)?weather.days.find(function(x){return x&&x.d===k}):null;
@@ -490,7 +490,7 @@ function wxCard(label,k){
   return '<div class="wxc"><div class="lb"><span>'+label+'</span><span>'+dl+'</span></div>'+
     '<div class="ict"><span class="ic">'+esc(d.icon||"🌤️")+'</span><span class="tp"><span class="hi">'+esc(d.hi)+'°</span><span style="color:var(--line)">/</span><span class="lo">'+esc(d.lo)+'°</span></span></div>'+
     '<div class="sk">'+esc(d.sky||"")+'</div>'+
-    (d.pop!=null&&d.pop!==""?'<div class="pp">☔ 강수 '+esc(d.pop)+'%'+(d.dust?' · 미세먼지 '+esc(d.dust):'')+'</div>':'')+'</div>';
+    (d.pop!=null&&d.pop!==""?'<div class="pp" title="강수확률'+(d.dust?' · 미세먼지':'')+'">☔'+esc(d.pop)+'%'+(d.dust?' · 😷'+esc(d.dust):'')+'</div>':'')+'</div>';
 }
 function renderEvents(tk,slot){
   var days=slot==="pm"?[tk,addDays(tk,1)]:[tk],h="";
