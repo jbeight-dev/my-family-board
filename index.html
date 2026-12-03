@@ -93,7 +93,7 @@ input{font:inherit;color:inherit}
 body.light.am .sync{color:#000}
 body.light.pm .sync{color:#FCFCFC}
 .sched{flex:3;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.sched.memobox{flex:2}
+.sched.memobox{flex:none}
 .plus.ic{font-size:17px;min-width:38px;min-height:34px;padding:2px;margin-left:6px}
 .ev.next{background:var(--yel);color:#000;border:2px solid var(--line);min-height:60px}
 .ev.next .tm{color:#000;font-size:17px}
@@ -189,6 +189,7 @@ body.pm .dayh .tag{color:#FCFCFC}
 .week b.full{background:var(--yel);border-color:var(--line)}
 .week b.part{background:#8C5C00;border-color:var(--yel)}
 .week span.today{color:var(--fg);font-weight:700}
+.week span.fut{opacity:.4}
 .cards{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 .card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:3px solid var(--cardline);text-align:left;width:100%;min-height:78px;position:relative;cursor:pointer}
 .card:active{transform:translate(2px,2px)}
@@ -281,25 +282,21 @@ body.pm .dayh .tag{color:#FCFCFC}
   .side{gap:12px}
 }
 /* memos (포스트잇) */
-.memos{flex:1;overflow-y:auto;padding:10px 10px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));align-content:start;gap:10px;-webkit-overflow-scrolling:touch}
-.memos .noev{grid-column:1/-1}
-.memo{display:flex;gap:6px;align-items:flex-start;background:#FFF3A0;color:#000;border:2px solid #000;border-top:6px solid var(--mc,#000);padding:5px 6px;position:relative;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.35);transform:rotate(-1deg)}
-.memo:nth-child(even){transform:rotate(1deg)}
-.memo.more{justify-content:center;align-items:center;font-size:17px;font-weight:700;background:var(--card);color:var(--fg);border-top-color:var(--line);transform:none}
-.memo.auto{background:#A4E4FC;border-top-color:#0058F8;cursor:default}
-.memo.new{outline:3px solid var(--hl)}
-.memo.sel{outline:3px solid var(--red);grid-column:1/-1;transform:none;cursor:default}
-.memo .mav{width:26px;height:26px;display:grid;place-items:center;font-size:16px;border:2px solid #000;flex:none}
-.memo .mx{flex:1;min-width:0;font-size:15px;line-height:1.35;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.memo .mlk{position:absolute;right:4px;bottom:1px;font-size:11px;font-weight:700;color:var(--red)}
-.memo .mb{flex:1;min-width:0}
-.memo .mh{display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap}
-.memo .mn{font-weight:700;font-size:15px}
-.memo .mto,.memo .mt{color:#555}
-.memo .mt{margin-left:auto;font-size:12px}
-.memo.sel .mx{display:block;white-space:pre-wrap;margin:4px 0 6px;font-size:16px}
-.memo .mf{display:flex;gap:8px;align-items:center;justify-content:flex-end}
-.like{font-size:14px;font-weight:700;padding:4px 10px;border:2px solid #555;color:#555}
+.memos{padding:8px 10px 10px}
+.rainx{background:#A4E4FC;color:#000;border:2px solid #000;padding:6px 10px;margin-bottom:8px;font-size:16px}
+.lastm{cursor:pointer;padding:2px}
+.lastm.new .bub{outline:3px solid var(--hl)}
+.lastm.sel .bub{outline:3px solid var(--red)}
+.lastm .mh{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:6px}
+.lastm .mav{width:30px;height:30px;display:grid;place-items:center;font-size:18px;border:2px solid var(--line);flex:none}
+.lastm .mn{font-weight:700;font-size:15px}
+.lastm .mto{color:var(--muted)}
+.lastm .mt{margin-left:auto;color:var(--faint);font-size:12px;white-space:nowrap}
+.lastm .bub{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lastm.sel .bub{display:block}
+.lastm .mf{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px}
+.newtag{background:var(--hl);color:var(--ink);font-size:11px;padding:1px 5px}
+.like{font-size:14px;font-weight:700;padding:4px 10px;border:2px solid var(--cardline);color:var(--muted)}
 .like.on{color:var(--red);border-color:var(--red)}
 textarea.inp{resize:none;height:110px;line-height:1.5}
 /* 메모 채팅 보기 (#memo) */
@@ -326,7 +323,7 @@ body.light .bub{background:#E9E9EB;color:#000}
   .side{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:stretch}
   .clockbox{align-self:stretch;display:flex;flex-direction:column;justify-content:center;width:17.5em}
   .sched{grid-column:1/-1;min-height:380px}
-  .sched.memobox{min-height:260px}
+  .sched.memobox{min-height:0}
   .main{min-height:640px}
 }
 @media (min-width:1280px) and (orientation:landscape){.app{grid-template-columns:400px 1fr}}
@@ -545,12 +542,13 @@ function renderCol(m,slot,tk){
 function renderWeek(m,tk){
   var mine=tasks().filter(function(t){return t.m===m.id});
   var h='<div class="week">';
-  for(var i=6;i>=0;i--){
-    var k=addDays(tk,-i);
+  // 이번 주 월~일 (앞으로 올 날은 흐리게)
+  for(var i=0,mon=mondayOf(tk);i<7;i++){
+    var k=addDays(mon,i);
     var day=mine.filter(function(t){return onDay(t,k)});
     var c=day.filter(function(t){return isDone(k,t.id)}).length;
     var cls=day.length&&c===day.length?"full":(c>0?"part":"");
-    h+='<span class="'+(k===tk?"today":"")+'"><b class="'+cls+'">'+(cls==="full"?"⭐":"")+'</b>'+DAYS[dowOf(k)]+'</span>';
+    h+='<span class="'+(k===tk?"today":k>tk?"fut":"")+'"><b class="'+cls+'">'+(cls==="full"?"⭐":"")+'</b>'+DAYS[dowOf(k)]+'</span>';
   }
   return h+'</div>';
 }
@@ -594,26 +592,21 @@ function openEv(d){var tk=todayKey();ui.ev={t:"",d:d||tk,time:"",who:[]};renderM
 
 function ago(t){var d=(Date.now()-t)/60000;if(d<1)return "방금";if(d<60)return Math.floor(d)+"분 전";if(d<1440)return Math.floor(d/60)+"시간 전";var x=new Date(t);return (x.getMonth()+1)+"/"+x.getDate()}
 // ponytail: 비 기준 강수확률 70%, 바꾸려면 숫자만 수정
-var RAIN_POP=70,MEMO_SHOW=6;
+var RAIN_POP=70;
+// 마지막 대화 1개만 말풍선으로. 지난 대화는 💬 가족 대화 보기에서
 function renderMemos(tk,slot){
-  // 최근 것만 (나머지는 💬 채팅 보기에서)
-  var all=memos.slice().sort(function(a,b){return b.at-a.at}),l=all.slice(0,MEMO_SHOW);
-  var more=all.length>MEMO_SHOW?'<button class="memo more" data-a="chatOpen" aria-label="지난 메모 모두 보기">💬 +'+(all.length-MEMO_SHOW)+'</button>':"";
+  var m=memos.reduce(function(a,b){return !a||b.at>a.at?b:a},null);
   var tw=slot==="pm"&&weather&&Array.isArray(weather.days)?weather.days.find(function(x){return x&&x.d===addDays(tk,1)}):null;
-  var rain=tw&&tw.pop!==""&&+tw.pop>=RAIN_POP?'<div class="memo auto" title="내일 강수 '+esc(tw.pop)+'%"><span class="mav">☔</span><div class="mx"><b>우산 챙기기!</b></div></div>':"";
-  if(!l.length)return rain+ '<div class="noev" style="padding:18px 6px;line-height:1.7">아직 메모가 없어요.<br>가족에게 하고 싶은 말을 남겨 보세요!</div>';
-  // 겉면은 얼굴 + 내용 두 줄만. 누르면 펼쳐서 받는 사람·시간·♥·수정/삭제
-  return rain+l.map(function(m){
-    var f=memberById(m.from),sel=ui.memoSel===m.id,isNew=m.at>ui.seenAtOpen;
-    var h='<div class="memo'+(sel?" sel":isNew?" new":"")+'" style="--mc:'+(f?esc(f.color):"var(--cardline)")+'" data-a="memoTap" data-id="'+esc(m.id)+'">'+
-      '<span class="mav" style="background:'+(f?soft(f.color):"var(--card)")+'">'+(f?esc(f.emoji):"💬")+'</span>';
-    if(!sel)return h+'<div class="mx">'+esc(m.text)+'</div>'+((m.likes||0)?'<span class="mlk">♥'+m.likes+'</span>':'')+'</div>';
-    var to=(m.to||[]).map(function(id){var x=memberById(id);return x?x.emoji+x.name:""}).filter(Boolean).join(", ");
-    return h+'<div class="mb"><div class="mh"><span class="mn">'+(f?esc(f.name):"가족")+'</span><span class="mto">→ '+(to?esc(to):"모두에게")+'</span><span class="mt">'+ago(m.at)+'</span></div>'+
-      '<div class="mx">'+esc(m.text)+'</div><div class="mf">'+
-      '<button class="chipb" data-a="memoEdit" data-id="'+esc(m.id)+'">수정</button><button class="evdel" data-a="memoDel" data-id="'+esc(m.id)+'">삭제</button>'+
-      '<button class="like'+((m.likes||0)>0?" on":"")+'" data-a="memoLike" data-id="'+esc(m.id)+'">♥ '+(m.likes||0)+'</button></div></div></div>';
-  }).join("")+more;
+  var rain=tw&&tw.pop!==""&&+tw.pop>=RAIN_POP?'<div class="rainx" title="내일 강수 '+esc(tw.pop)+'%">☔ <b>우산 챙기기!</b></div>':"";
+  if(!m)return rain+'<div class="noev" style="padding:12px 4px;line-height:1.6">아직 대화가 없어요.<br>＋를 눌러 가족에게 메시지를 보내 보세요!</div>';
+  var f=memberById(m.from),sel=ui.memoSel===m.id,isNew=m.at>ui.seenAtOpen;
+  var to=(m.to||[]).map(function(id){var x=memberById(id);return x?x.emoji+x.name:""}).filter(Boolean).join(", ");
+  return rain+'<div class="lastm'+(sel?" sel":isNew?" new":"")+'" data-a="memoTap" data-id="'+esc(m.id)+'">'+
+    '<div class="mh"><span class="mav" style="background:'+(f?soft(f.color):"var(--card)")+'">'+(f?esc(f.emoji):"💬")+'</span><span class="mn">'+(f?esc(f.name):"가족")+'</span>'+
+    '<span class="mto">→ '+(to?esc(to):"모두")+'</span><span class="mt">'+(isNew?'<b class="newtag">NEW</b> ':'')+ago(m.at)+'</span></div>'+
+    '<div class="bub">'+esc(m.text)+'</div><div class="mf">'+
+    (sel?'<button class="chipb" data-a="memoEdit" data-id="'+esc(m.id)+'">수정</button><button class="evdel" data-a="memoDel" data-id="'+esc(m.id)+'">삭제</button>':'')+
+    '<button class="like'+((m.likes||0)>0?" on":"")+'" data-a="memoLike" data-id="'+esc(m.id)+'">♥ '+(m.likes||0)+'</button></div></div>';
 }
 // 메모만 아이메시지처럼: 오래된 것 위, 새 것 아래. "나"로 고른 사람 메모는 오른쪽 파란 말풍선
 function renderChat(){
