@@ -281,25 +281,26 @@ body.pm .dayh .tag{color:#FCFCFC}
   .side{gap:12px}
 }
 /* memos (포스트잇) */
-.memos{flex:1;overflow-y:auto;padding:12px 10px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));align-content:start;gap:12px;-webkit-overflow-scrolling:touch}
+.memos{flex:1;overflow-y:auto;padding:10px 10px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));align-content:start;gap:10px;-webkit-overflow-scrolling:touch}
 .memos .noev{grid-column:1/-1}
-.memo{background:#FFF3A0;color:#000;border:2px solid #000;border-top:8px solid var(--mc,#000);padding:7px 8px 6px;position:relative;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.35);transform:rotate(-1deg)}
+.memo{display:flex;gap:6px;align-items:flex-start;background:#FFF3A0;color:#000;border:2px solid #000;border-top:6px solid var(--mc,#000);padding:5px 6px;position:relative;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.35);transform:rotate(-1deg)}
 .memo:nth-child(even){transform:rotate(1deg)}
+.memo.more{justify-content:center;align-items:center;font-size:17px;font-weight:700;background:var(--card);color:var(--fg);border-top-color:var(--line);transform:none}
 .memo.auto{background:#A4E4FC;border-top-color:#0058F8;cursor:default}
-.memo .mto,.memo .mt{color:#555}
 .memo.new{outline:3px solid var(--hl)}
-.memo.sel{outline:3px solid var(--red)}
-.memo .mh{display:flex;align-items:center;gap:7px;font-size:13px}
-.memo .mav{width:30px;height:30px;display:grid;place-items:center;font-size:18px;border:2px solid var(--line);flex:none}
+.memo.sel{outline:3px solid var(--red);grid-column:1/-1;transform:none;cursor:default}
+.memo .mav{width:26px;height:26px;display:grid;place-items:center;font-size:16px;border:2px solid #000;flex:none}
+.memo .mx{flex:1;min-width:0;font-size:15px;line-height:1.35;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.memo .mlk{position:absolute;right:4px;bottom:1px;font-size:11px;font-weight:700;color:var(--red)}
+.memo .mb{flex:1;min-width:0}
+.memo .mh{display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap}
 .memo .mn{font-weight:700;font-size:15px}
-.memo .mto{color:var(--muted)}
-.memo .mt{margin-left:auto;color:var(--faint);font-size:12px}
-.memo .mx{font-size:16px;line-height:1.4;margin:5px 2px 4px;word-break:keep-all;white-space:pre-wrap}
+.memo .mto,.memo .mt{color:#555}
+.memo .mt{margin-left:auto;font-size:12px}
+.memo.sel .mx{display:block;white-space:pre-wrap;margin:4px 0 6px;font-size:16px}
 .memo .mf{display:flex;gap:8px;align-items:center;justify-content:flex-end}
-.like{font-size:14px;font-weight:700;padding:4px 10px;border:2px solid var(--cardline);color:var(--muted)}
+.like{font-size:14px;font-weight:700;padding:4px 10px;border:2px solid #555;color:#555}
 .like.on{color:var(--red);border-color:var(--red)}
-.memo .newtag{background:var(--hl);color:var(--ink);font-size:11px;padding:1px 5px;font-weight:700}
-body.light .memo .newtag{color:#FCFCFC}
 textarea.inp{resize:none;height:110px;line-height:1.5}
 /* 메모 채팅 보기 (#memo) */
 .chatv{height:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;background:var(--panel);border-left:var(--px) solid var(--line);border-right:var(--px) solid var(--line)}
@@ -328,6 +329,7 @@ body.light .bub{background:#E9E9EB;color:#000}
   .sched.memobox{min-height:260px}
   .main{min-height:640px}
 }
+@media (min-width:1280px) and (orientation:landscape){.app{grid-template-columns:400px 1fr}}
 @media (max-width:560px){.side{grid-template-columns:1fr}.clockbox{width:auto}}
 </style>
 </head>
@@ -460,7 +462,7 @@ function dropMenu(id,label,items,hot){
     (o?'<div class="ddm" role="menu">'+items+'</div>':'')+'</div>';
 }
 // Playtime 영상 목록: [버튼 이름, 유튜브 embed 경로] — 추가하려면 한 줄 더 넣기
-var PLAY_LIST=[["📅 Days","loINl3Ln6Ck?si=Mp7eoWQO2d3YsDE5"],["🔢 Number","4oNk81e-C6k?si=Namvn_dR1nP81fw0"],["🔢 Number 2","SSDmEwK9ZOI?si=szPN150sg9FRixbz"],["✖️ 구구단","HizPwpUqYtI?si=ZvGVmrHcXo4agQWs"]];
+var PLAY_LIST=[["📅 Days","loINl3Ln6Ck?si=Mp7eoWQO2d3YsDE5"],["🔢 Number","4oNk81e-C6k?si=Namvn_dR1nP81fw0"],["🔢 Number 2","SSDmEwK9ZOI?si=szPN150sg9FRixbz"],["✖️ 구구단","HizPwpUqYtI?si=ZvGVmrHcXo4agQWs"],["🧘 요가","xxP1h7sKhn0?si=04vTOQOvCH6zTP5c"]];
 function renderPlay(i){
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm">'+xBtn("evClose")+'<h3>▶ Playtime</h3><div class="pl"><div class="pll">'+
     PLAY_LIST.map(function(p,j){return '<button class="chipb'+(j===i?" on":"")+'" data-a="playSel" data-v="'+j+'" aria-pressed="'+(j===i)+'">'+p[0]+'</button>'}).join("")+'</div>'+
@@ -492,7 +494,7 @@ function wxCard(label,k){
   return '<div class="wxc"><div class="lb"><span>'+label+'</span><span>'+dl+'</span></div>'+
     '<div class="ict"><span class="ic">'+esc(d.icon||"🌤️")+'</span><span class="tp"><span class="hi">'+esc(d.hi)+'°</span><span style="color:var(--line)">/</span><span class="lo">'+esc(d.lo)+'°</span></span></div>'+
     '<div class="sk">'+esc(d.sky||"")+'</div>'+
-    (d.pop!=null&&d.pop!==""?'<div class="pp" title="강수확률'+(d.dust?' · 미세먼지':'')+'">☔'+esc(d.pop)+'%'+(d.dust?' · 😷'+esc(d.dust):'')+'</div>':'')+'</div>';
+    (d.pop!=null&&d.pop!==""?'<div class="pp" title="강수확률'+(d.dust?' · 미세먼지 '+esc(d.dust):'')+'">☔'+esc(d.pop)+'%'+(d.dust?' · 😷'+(DUST_LIGHT[d.dust]||esc(d.dust)):'')+'</div>':'')+'</div>';
 }
 function renderEvents(tk,slot){
   var days=slot==="pm"?[tk,addDays(tk,1)]:[tk],h="";
@@ -592,22 +594,26 @@ function openEv(d){var tk=todayKey();ui.ev={t:"",d:d||tk,time:"",who:[]};renderM
 
 function ago(t){var d=(Date.now()-t)/60000;if(d<1)return "방금";if(d<60)return Math.floor(d)+"분 전";if(d<1440)return Math.floor(d/60)+"시간 전";var x=new Date(t);return (x.getMonth()+1)+"/"+x.getDate()}
 // ponytail: 비 기준 강수확률 70%, 바꾸려면 숫자만 수정
-var RAIN_POP=70;
+var RAIN_POP=70,MEMO_SHOW=6;
 function renderMemos(tk,slot){
-  var l=memos.slice().sort(function(a,b){return b.at-a.at}).slice(0,40);
+  // 최근 것만 (나머지는 💬 채팅 보기에서)
+  var all=memos.slice().sort(function(a,b){return b.at-a.at}),l=all.slice(0,MEMO_SHOW);
+  var more=all.length>MEMO_SHOW?'<button class="memo more" data-a="chatOpen" aria-label="지난 메모 모두 보기">💬 +'+(all.length-MEMO_SHOW)+'</button>':"";
   var tw=slot==="pm"&&weather&&Array.isArray(weather.days)?weather.days.find(function(x){return x&&x.d===addDays(tk,1)}):null;
-  var rain=tw&&tw.pop!==""&&+tw.pop>=RAIN_POP?'<div class="memo auto"><div class="mx">☔ 내일 비 와요 (강수 '+esc(tw.pop)+'%)<br><b>우산 챙기기!</b></div></div>':"";
+  var rain=tw&&tw.pop!==""&&+tw.pop>=RAIN_POP?'<div class="memo auto" title="내일 강수 '+esc(tw.pop)+'%"><span class="mav">☔</span><div class="mx"><b>우산 챙기기!</b></div></div>':"";
   if(!l.length)return rain+ '<div class="noev" style="padding:18px 6px;line-height:1.7">아직 메모가 없어요.<br>가족에게 하고 싶은 말을 남겨 보세요!</div>';
+  // 겉면은 얼굴 + 내용 두 줄만. 누르면 펼쳐서 받는 사람·시간·♥·수정/삭제
   return rain+l.map(function(m){
-    var f=memberById(m.from),to=(m.to||[]).map(function(id){var x=memberById(id);return x?x.emoji+x.name:""}).filter(Boolean).join(", ");
-    var sel=ui.memoSel===m.id,isNew=m.at>ui.seenAtOpen;
-    return '<div class="memo'+(sel?" sel":isNew?" new":"")+'" style="--mc:'+(f?esc(f.color):"var(--cardline)")+'" data-a="memoTap" data-id="'+esc(m.id)+'"><div class="mh">'+
-      '<span class="mav" style="background:'+(f?soft(f.color):"var(--card)")+'">'+(f?esc(f.emoji):"💬")+'</span><span class="mn">'+(f?esc(f.name):"가족")+'</span>'+
-      '<span class="mto">→ '+(to?esc(to):"모두에게")+'</span><span class="mt">'+(isNew?'<span class="newtag">NEW</span> ':'')+ago(m.at)+'</span></div>'+
+    var f=memberById(m.from),sel=ui.memoSel===m.id,isNew=m.at>ui.seenAtOpen;
+    var h='<div class="memo'+(sel?" sel":isNew?" new":"")+'" style="--mc:'+(f?esc(f.color):"var(--cardline)")+'" data-a="memoTap" data-id="'+esc(m.id)+'">'+
+      '<span class="mav" style="background:'+(f?soft(f.color):"var(--card)")+'">'+(f?esc(f.emoji):"💬")+'</span>';
+    if(!sel)return h+'<div class="mx">'+esc(m.text)+'</div>'+((m.likes||0)?'<span class="mlk">♥'+m.likes+'</span>':'')+'</div>';
+    var to=(m.to||[]).map(function(id){var x=memberById(id);return x?x.emoji+x.name:""}).filter(Boolean).join(", ");
+    return h+'<div class="mb"><div class="mh"><span class="mn">'+(f?esc(f.name):"가족")+'</span><span class="mto">→ '+(to?esc(to):"모두에게")+'</span><span class="mt">'+ago(m.at)+'</span></div>'+
       '<div class="mx">'+esc(m.text)+'</div><div class="mf">'+
-      (sel?'<button class="chipb" data-a="memoEdit" data-id="'+esc(m.id)+'">수정</button><button class="evdel" data-a="memoDel" data-id="'+esc(m.id)+'">삭제</button>':'')+
-      '<button class="like'+((m.likes||0)>0?" on":"")+'" data-a="memoLike" data-id="'+esc(m.id)+'">♥ '+(m.likes||0)+'</button></div></div>';
-  }).join("");
+      '<button class="chipb" data-a="memoEdit" data-id="'+esc(m.id)+'">수정</button><button class="evdel" data-a="memoDel" data-id="'+esc(m.id)+'">삭제</button>'+
+      '<button class="like'+((m.likes||0)>0?" on":"")+'" data-a="memoLike" data-id="'+esc(m.id)+'">♥ '+(m.likes||0)+'</button></div></div></div>';
+  }).join("")+more;
 }
 // 메모만 아이메시지처럼: 오래된 것 위, 새 것 아래. "나"로 고른 사람 메모는 오른쪽 파란 말풍선
 function renderChat(){
@@ -1004,6 +1010,8 @@ function start(){
 var WMO=[[[0],"☀️","맑음"],[[1],"🌤️","대체로 맑음"],[[2],"⛅","구름 조금"],[[3],"☁️","흐림"],[[45,48],"🌫️","안개"],
   [[51,53,55,56,57],"🌦️","이슬비"],[[61,63,65,66,67,80,81,82],"🌧️","비"],[[71,73,75,77,85,86],"🌨️","눈"],[[95,96,99],"⛈️","뇌우"]];
 function wmo(c){for(var i=0;i<WMO.length;i++)if(WMO[i][0].indexOf(c)>=0)return WMO[i];return [[],"🌤️","-"]}
+// 미세먼지 신호등: 글을 몰라도 색으로 (좋음=초록 … 매우나쁨=빨강)
+var DUST_LIGHT={"좋음":"🟢","보통":"🟡","나쁨":"🟠","매우나쁨":"🔴"};
 function grade(pm10,pm25){
   var g10=pm10==null?-1:pm10<=30?0:pm10<=80?1:pm10<=150?2:3;
   var g25=pm25==null?-1:pm25<=15?0:pm25<=35?1:pm25<=75?2:3;
