@@ -22,12 +22,12 @@
   --px:4px;
   --panel:#000; --fg:#FCFCFC; --line:#FCFCFC; --ink:#000; --btn:#FCFCFC; --ring:#000; --ring2:#FCFCFC;
   --card:#1A1A1A; --cardline:#7C7C7C; --muted:#BCBCBC; --faint:#7C7C7C; --hl:#F8B800;
-  --chipbg:#333; --todaybg:#3A2A00; --selbg:#2A2A55; --veil:rgba(0,0,0,.88); --clockshadow:#A44000;
+  --chipbg:#333; --todaybg:#3A2A00; --selbg:#2A2A55; --veil:rgba(0,0,0,.88);
 }
 body.light{
   --panel:#FCF4DC; --fg:#000; --line:#000; --btn:#FCFCFC; --ring:#FCFCFC; --ring2:transparent;
   --card:#FFFFFF; --cardline:#8C8C8C; --muted:#585858; --faint:#8C8C8C; --hl:#D82800; --lo:#0058F8;
-  --chipbg:#F0E2BC; --todaybg:#FCE4A0; --selbg:#C8D8FC; --veil:rgba(0,0,0,.55); --clockshadow:#000;
+  --chipbg:#F0E2BC; --todaybg:#FCE4A0; --selbg:#C8D8FC; --veil:rgba(0,0,0,.55);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0!important}
 html,body{margin:0;height:100%;color:var(--fg);font-family:Galmuri11,"Noto Sans KR",monospace;overscroll-behavior:none;-webkit-font-smoothing:none;font-smooth:never}
@@ -51,8 +51,7 @@ input{font:inherit;color:inherit}
 /* pixel clock: 크기는 em 기준이라 글꼴 확대 시 함께 커지고, 디지털·아날로그 모드의 칸 높이는 같음 */
 .clockbox{padding:12px 14px;font-size:16px;cursor:pointer;touch-action:manipulation}
 .clockbox:focus-visible{outline:4px solid var(--yel);outline-offset:6px}
-.date{font-size:1.4em;font-weight:700;line-height:1.2;color:var(--hl);text-shadow:3px 3px 0 var(--clockshadow);text-align:center;white-space:nowrap}
-.stage{height:9em;margin-top:.5em;border:3px solid var(--line);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;color:var(--tc);background:var(--sky)}
+.stage{height:9em;border:3px solid var(--line);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;color:var(--tc);background:var(--sky)}
 .stage.swap{animation:clkin .3s steps(3)}
 @keyframes clkin{from{opacity:0}to{opacity:1}}
 .th-morning{--sky:#FCE4A0;--tc:#000;--ts:#F8B800}
@@ -80,11 +79,12 @@ input{font:inherit;color:inherit}
 .htag{position:absolute;top:.3em;left:.3em;line-height:1.3;white-space:nowrap;text-align:center;background:var(--yel);color:#000;border:2px solid #000;padding:.15em .3em;font-size:.8em}
 @media (prefers-reduced-motion:reduce){.stage .colon,.stage.swap{animation:none}}
 .wx{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.wxc{padding:10px;display:flex;flex-direction:column;gap:3px;min-height:168px}
+.wxc{padding:10px;display:flex;flex-direction:column;gap:3px;min-height:140px}
 .wxc .lb{font-weight:700;font-size:13px;display:flex;justify-content:space-between;color:var(--hl)}
 .wxc .lb span:first-child::before{content:"▶";margin-right:3px}
-.wxc .ic{font-size:38px;line-height:1.2;margin-top:2px}
-.wxc .tp{font-size:22px;font-weight:700}
+.wxc .ict{display:flex;align-items:center;gap:4px;white-space:nowrap;margin-top:2px}
+.wxc .ic{font-size:26px;line-height:1.2}
+.wxc .tp{font-size:18px;font-weight:700}
 .wxc .tp .lo{color:var(--lo)}
 .wxc .tp .hi{color:var(--hi)}
 .wxc .sk{font-size:14px}
@@ -94,11 +94,11 @@ body.light.am .sync{color:#000}
 body.light.pm .sync{color:#FCFCFC}
 .sched{flex:3;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .sched.memobox{flex:2}
-.plus.ic{font-size:20px;min-width:44px;min-height:44px;padding:4px;margin-left:6px}
+.plus.ic{font-size:17px;min-width:38px;min-height:34px;padding:2px;margin-left:6px}
 .nextev{margin:10px 10px 0;padding:10px 12px;background:var(--yel);color:#000;border:3px solid var(--line);font-size:19px;line-height:1.3;word-break:keep-all}
 .nextev:empty{display:none}
-.sh{display:flex;align-items:center;padding:10px 10px 10px 12px;border-bottom:var(--px) solid var(--line)}
-.sh h2{margin:0;font-weight:700;font-size:20px;flex:1}
+.sh{display:flex;align-items:center;padding:4px 6px 4px 10px;border-bottom:var(--px) solid var(--line)}
+.sh h2{margin:0;font-weight:700;font-size:18px;flex:1}
 .plus,.tool,.btn,.chipb,.evdel,.addBtn{background:var(--btn);color:var(--ink);font-weight:700;border:3px solid var(--ink);box-shadow:inset -4px -4px 0 var(--g2),0 0 0 2px var(--ring2)}
 .plus:active,.tool:active,.btn:active,.chipb:active,.addBtn:active{box-shadow:inset 4px 4px 0 var(--g2),0 0 0 2px var(--ring2)}
 .plus{padding:8px 10px;font-size:14px}
@@ -274,8 +274,8 @@ body.pm .dayh .tag{color:#FCFCFC}
   .clockbox{padding:8px 12px}
   .clockbox{font-size:14px}
   .wxc{min-height:0;padding:8px}
-  .wxc .ic{font-size:28px}
-  .wxc .tp{font-size:19px}
+  .wxc .ic{font-size:24px}
+  .wxc .tp{font-size:17px}
   .side{gap:12px}
 }
 /* memos (포스트잇) */
@@ -471,9 +471,9 @@ function closeMenu(){var v=ui.menu;ui.menu=null;render();focusSel('[data-a="menu
 function renderSide(tk,slot){
   var h='<aside class="side"><div class="clockbox" id="clockbox" data-a="clockMode" role="button" tabindex="0" aria-label="'+clockAria()+'">'+clockInner()+'</div>';
   h+='<div class="wx">'+wxCard("오늘",tk)+wxCard("내일",addDays(tk,1))+'</div>';
-  h+='<section class="sched"><div class="sh"><h2>▶ '+(slot==="pm"?"오늘·내일":"오늘")+' 일정</h2><button class="plus ic" data-a="calOpen" aria-label="달력 보기">📅</button><button class="plus ic" data-a="evNew" aria-label="일정 추가">＋</button></div>'+
+  h+='<section class="sched"><div class="sh"><h2>▶ 일정</h2><button class="plus ic" data-a="calOpen" aria-label="달력 보기">📅</button><button class="plus ic" data-a="evNew" aria-label="일정 추가">＋</button></div>'+
      '<div class="nextev" id="nextev">'+nextInner(tk)+'</div><div class="evs">'+renderEvents(tk,slot)+'</div></section>';
-  h+='<section class="sched memobox"><div class="sh"><h2>▶ 메모</h2><button class="plus ic" data-a="chatOpen" aria-label="메모 채팅처럼 보기">💬</button><button class="plus ic" data-a="memoNew" aria-label="메모 쓰기">＋</button></div>'+
+  h+='<section class="sched memobox"><div class="sh"><h2>▶ 대화</h2><button class="plus ic" data-a="chatOpen" aria-label="메모 채팅처럼 보기">💬</button><button class="plus ic" data-a="memoNew" aria-label="메모 쓰기">＋</button></div>'+
      '<div class="memos">'+renderMemos(tk,slot)+'</div></section></aside>';
   return h;
 }
@@ -488,8 +488,7 @@ function wxCard(label,k){
   var dl=(+k.slice(5,7))+"/"+(+k.slice(8))+" "+DAYS[dowOf(k)];
   if(!d)return '<div class="wxc na"><div class="lb"><span>'+label+'</span><span>'+dl+'</span></div><div style="margin:auto">'+(weather?"예보 업데이트 대기 중":"날씨 불러오는 중…")+'</div></div>';
   return '<div class="wxc"><div class="lb"><span>'+label+'</span><span>'+dl+'</span></div>'+
-    '<div class="ic">'+esc(d.icon||"🌤️")+'</div>'+
-    '<div class="tp"><span class="hi">'+esc(d.hi)+'°</span> <span style="color:var(--line)">/</span> <span class="lo">'+esc(d.lo)+'°</span></div>'+
+    '<div class="ict"><span class="ic">'+esc(d.icon||"🌤️")+'</span><span class="tp"><span class="hi">'+esc(d.hi)+'°</span><span style="color:var(--line)">/</span><span class="lo">'+esc(d.lo)+'°</span></span></div>'+
     '<div class="sk">'+esc(d.sky||"")+'</div>'+
     (d.pop!=null&&d.pop!==""?'<div class="pp">☔ 강수 '+esc(d.pop)+'%'+(d.dust?' · 미세먼지 '+esc(d.dust):'')+'</div>':'')+'</div>';
 }
@@ -1053,7 +1052,7 @@ function anaSvg(t){
 }
 function clockInner(){
   var t=seoul(),th=themeOf(t.h),tm=hhmm(t.h,t.mi);
-  var h='<div class="date">'+t.mo+'월 '+t.d+'일 '+DAYS[t.dow]+'요일</div><div class="stage th-'+th+'">';
+  var h='<div class="stage th-'+th+'">';
   if(clockMode==="analog"){
     if(clockSel)h+='<span class="htag">'+(clockSel==="h"?"<b>시침</b><br>짧은바늘":"<b>분침</b><br>긴바늘")+'</span>';
     h+=anaSvg(t)+'<div class="rd"><b>'+tm+'</b><br>'+readKo(t.h,t.mi)+'</div>';
