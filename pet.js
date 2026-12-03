@@ -4,7 +4,8 @@ export const STAGES = [
   { min: 0,   name: "알" },
   { min: 50,  name: "아기 드래곤" },
   { min: 200, name: "성장 중" },
-  { min: 500, name: "완전체" }
+  { min: 500, name: "완전체" },
+  { min: 1000, name: "전설" }
 ];
 
 export function stageOf(xp) {

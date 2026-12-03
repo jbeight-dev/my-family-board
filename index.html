@@ -745,16 +745,18 @@ function writeFail(err){
 }
 
 /* ---------- pixel pet ---------- */
-var PET_PAL={K:"#000",G:"#00A800",L:"#80D010",Y:"#F8B800",W:"#FCFCFC",R:"#F83800",P:"#F8B8F8",O:"#FC9838"};
+var PET_PAL={K:"#000",G:"#00A800",L:"#80D010",Y:"#F8B800",W:"#FCFCFC",R:"#F83800",P:"#F8B8F8",O:"#FC9838",B:"#3CBCFC",U:"#6844FC"};
 // 아이별 펫 종류 (그림·기본 이름만 다르고 XP·단계 규칙은 같음)
-var PET_KIND={kid1:{art:"rabbit",baby:"아기 토끼",name:"토토",food:"🥕"}},PET_DEF={art:"dragon",baby:"아기 드래곤",name:"용용이",food:"🍖"};
+var PET_KIND={kid1:{art:"rabbit",baby:"아기 토끼",legend:"전설의 토끼",name:"토토",food:"🥕"}},PET_DEF={art:"dragon",baby:"아기 드래곤",legend:"전설의 드래곤",name:"용용이",food:"🍖"};
 function kindOf(cid){return PET_KIND[cid]||PET_DEF}
-function stName(cid,st){return st===1?kindOf(cid).baby:STAGES[st].name}
+function stName(cid,st){var k=kindOf(cid);return st===1?k.baby:st===4?k.legend:STAGES[st].name}
 var PET_RABBIT=[
  ["................","......KKKK......",".....KWWWWK.....","....KWWPPWWK....","....KWPPPWWK....","...KWWWWWWWWK...","...KWWWWWPPWK...","...KPPWWWPPWK...","...KPPWWWWWWK...","...KWWWWWWWWK...","...KWWWPPWWWK...","....KWWPPWWK....","....KWWWWWWK....",".....KKKKKK.....","................","................"],
  ["................","....KK....KK....","...KWWK..KWWK...","...KWPK..KPWK...","...KWPK..KPWK...","....KWKKKKWK....","...KWWWWWWWWK...","..KWWKWWWWKWWK..","..KWWKWWWWKWWK..","..KWPWWKKWWPWK..","..KWWWWWWWWWWK..","...KWWWWWWWWK...","...KWWWWWWWWK...","....KWWKKWWK....","....KKK..KKK....","................"],
  ["...KK......KK...","..KWWK....KWWK..","..KWPK....KPWK..","..KWPK....KPWK..","..KWPK....KPWK..","...KWKKKKKKWK...","..KWWWWWWWWWWK..",".KWWKWWWWWWKWWK.",".KWWKWWWWWWKWWK.",".KWPWWWKKWWWPWK.",".KWWWWWWWWWWWWK.","..KKWWWWWWWWKK..",".KWKWWWWWWWWKWK.","..KWWWWWWWWWWK..","..KWWWKKKKWWWK..","...KKK....KKK..."],
- ["...KK......KK...","..KWWK.....KWWK.","..KWPK.Y.Y.KPWK.","..KWPKYYYYYKPWK.","..KWPKKKKKKKPWK.","...KWWWWWWWWWK..","..KWWWWWWWWWWWK.",".KWWKWWWWWWKWWK.",".KWWKWWWWWWKWWKG",".KWPWWWKKWWWPKGG",".KWWWWWWWWWWKOKG","..KKWWWWWWWKOOK.",".KWKWWWWWWWKOKK.","..KWWWWWWWWWKK..","..KWWWKKKKWWWK..","...KKK....KKK..."]];
+ ["...KK......KK...","..KWWK.....KWWK.","..KWPK.Y.Y.KPWK.","..KWPKYYYYYKPWK.","..KWPKKKKKKKPWK.","...KWWWWWWWWWK..","..KWWWWWWWWWWWK.",".KWWKWWWWWWKWWK.",".KWWKWWWWWWKWWKG",".KWPWWWKKWWWPKGG",".KWWWWWWWWWWKOKG","..KKWWWWWWWKOOK.",".KWKWWWWWWWKOKK.","..KWWWWWWWWWKK..","..KWWWKKKKWWWK..","...KKK....KKK..."],
+ // 전설: 왕관 + 하늘색 날개
+ ["..KK...YY...KK..",".KWWK.YRRY.KWWK.",".KWPK.YYYY.KPWK.",".KWPKYKYYKYKPWK.",".KWPKKKKKKKKPWK.","B.KWWWWWWWWWWK.B","BBKWWWWWWWWWWKBB","BBKWKWWWWWWKWKBB",".BKWKWWWWWWKWKB.",".BKPWWWKKWWWPKB.","..BKWWWWWWWWKB..","..KKWWWWWWWWKK..",".KWKWWWWWWWWKWK.","..KWWWWWWWWWWK..","..KWWWKKKKWWWK..","...KKK....KKK..."]];
 var PET_ART=[
  ["................","......KKKK......",".....KWWWWK.....","....KWWGGWWK....","....KWGGGWWK....","...KWWWWWWWWK...","...KWWWWWGGWK...","...KGGWWWGGWK...",
   "...KGGWWWWWWK...","...KWWWWWWWWK...","...KWWWGGWWWK...","....KWWGGWWK....","....KWWWWWWK....",".....KKKKKK.....","................","................"],
@@ -763,7 +765,10 @@ var PET_ART=[
  ["................","....K......K....","...KYK....KYK...","...KGGKKKKGGK...","..KGGGGGGGGGGK..","..KGWKGGGGWKGK..","..KGKKGGGGKKGK..","..KGGGGGGGGGGK..",
   "..KGGGRRRRGGGK..","K..KGGGGGGGGK..K","KLKGKYYYYYYKGKLK","KLLKGYYYYYYGKLLK",".KLKGYYYYYYGKLK.","..KKGYYYYYYGKK..","...KGGK..KGGKGK.","...KKKK..KKKKKK."],
  ["K..............K","KK..K......K..KK","KLK.KYK..KYK.KLK","KLLKKGGKKGGKKLLK","KLLKGGGGGGGGKLLK",".KLKGWKGGWKGKLK.",".KLKGKKGGKKGKLK.","..KKGGGGGGGGKK..",
-  "..KGGRRRRRRGGK..",".KGGGKKKKKKGGGK.","KGGKYYYYYYYYKGGK","KGKYYYYYYYYYYKGK",".KKYYYYYYYYYYKK.","..KGYYYYYYYYGK..","..KGGK....KGGKGK","..KKKK....KKKKKK"]];
+  "..KGGRRRRRRGGK..",".KGGGKKKKKKGGGK.","KGGKYYYYYYYYKGGK","KGKYYYYYYYYYYKGK",".KKYYYYYYYYYYKK.","..KGYYYYYYYYGK..","..KGGK....KGGKGK","..KKKK....KKKKKK"],
+ // 전설: 왕관 + 보라 날개 + 황금 배
+ ["K.....YRRY.....K","KK..K.YYYY.K..KK","KUK.KYKYYKYK.KUK","KUUKKGGKKGGKKUUK","KUUKGGGGGGGGKUUK",".KUKGWKGGWKGKUK.",".KUKGKKGGKKGKUK.","..KKGGGGGGGGKK..",
+  "..KGGRRRRRRGGK..",".KGGGKKKKKKGGGK.","KGGKYYWYYWYYKGGK","KGKYYYYYYYYYYKGK",".KKYYYYOOYYYYKK.","..KGYYYYYYYYGK..","..KGGK....KGGKGK","..KKKK....KKKKKK"]];
 function petSvg(stage,cid){
   var art=kindOf(cid).art==="rabbit"?PET_RABBIT:PET_ART,g=art[stage]||art[0],r="";
   g.forEach(function(row,y){for(var x=0;x<16;x++){var c=PET_PAL[row.charAt(x)];if(c)r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+c+'"/>'}});
