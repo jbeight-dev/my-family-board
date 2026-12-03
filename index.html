@@ -478,7 +478,7 @@ function renderSide(tk,slot){
   h+='<div class="wx">'+wxCard("오늘",tk)+wxCard("내일",addDays(tk,1))+'</div>';
   h+='<section class="sched"><div class="sh"><h2>▶ 일정</h2><button class="plus ic" data-a="calOpen" aria-label="달력 보기">📅</button><button class="plus ic" data-a="evNew" aria-label="일정 추가">＋</button></div>'+
      '<div class="evs">'+renderEvents(tk,slot)+'</div></section>';
-  h+='<section class="sched memobox"><div class="sh"><h2>▶ 대화</h2><button class="plus ic" data-a="chatOpen" aria-label="메모 채팅처럼 보기">💬</button><button class="plus ic" data-a="memoNew" aria-label="메모 쓰기">＋</button></div>'+
+  h+='<section class="sched memobox"><div class="sh"><h2>▶ 대화</h2><button class="plus ic" data-a="chatOpen" aria-label="가족 대화 보기">💬</button><button class="plus ic" data-a="memoNew" aria-label="메시지 보내기">＋</button></div>'+
      '<div class="memos">'+renderMemos(tk,slot)+'</div></section></aside>';
   return h;
 }
@@ -626,7 +626,7 @@ function renderChat(){
       '<div class="bub">'+esc(m.text)+'</div><div class="meta">→ '+esc(to||"모두")+' · '+pad(d.getHours())+':'+pad(d.getMinutes())+((m.likes||0)?' · ♥ '+m.likes:'')+'</div></div>';
     prev=m.from;
   });
-  return '<div class="chatv"><div class="chath"><h3>💬 가족 메모</h3><button class="plus" data-a="memoNew">＋ 메모</button>'+xBtn("chatClose")+
+  return '<div class="chatv"><div class="chath"><h3>💬 가족 대화</h3><button class="plus" data-a="memoNew">＋ 메시지</button>'+xBtn("chatClose")+
     '<div class="chips" style="width:100%"><span class="fl" style="margin:0">나는</span>'+members().map(function(x){return '<button class="chipb'+(ME===x.id?" on":"")+'" data-a="chatMe" data-v="'+x.id+'">'+esc(x.emoji)+' '+esc(x.name)+'</button>'}).join("")+'</div></div>'+
     '<div class="chatl">'+(b||'<div class="noev" style="margin:auto">아직 메모가 없어요</div>')+'</div></div>';
 }
@@ -635,12 +635,12 @@ function markSeen(){memoSeen=Date.now();try{localStorage.setItem("famdash_memoSe
 function renderMemoModal(){
   var m=ui.memo;
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal">'+xBtn("evClose")+''+
-    '<h3>▶ 메모 '+(m.id?"수정":"남기기")+'</h3>'+
+    '<h3>▶ '+(m.id?"메시지 수정":"메시지 보내기")+'</h3>'+
     '<div><div class="fl">누가 쓰나요?</div><div class="chips">'+members().map(function(x){return '<button class="chipb'+(m.from===x.id?" on":"")+'" data-a="mFrom" data-v="'+x.id+'">'+esc(x.emoji)+' '+esc(x.name)+'</button>'}).join("")+'</div></div>'+
     '<div><div class="fl">누구에게</div><div class="chips"><button class="chipb'+(m.to.length?"":" on")+'" data-a="mToAll">👨‍👩‍👧‍👦 모두에게</button>'+
       members().filter(function(x){return x.id!==m.from}).map(function(x){return '<button class="chipb'+(m.to.indexOf(x.id)>=0?" on":"")+'" data-a="mTo" data-v="'+x.id+'">'+esc(x.emoji)+' '+esc(x.name)+'</button>'}).join("")+'</div></div>'+
     '<div><div class="fl">하고 싶은 말</div><textarea id="mT" class="inp" maxlength="80" placeholder="예: 오늘 저녁은 치킨이에요! 🍗">'+esc(m.text)+'</textarea></div>'+
-    '<div class="row"><button class="btn pri" data-a="mSave">'+(m.id?"저장":"남기기")+'</button></div></div></div>';
+    '<div class="row"><button class="btn pri" data-a="mSave">'+(m.id?"저장":"보내기")+'</button></div></div></div>';
 }
 function renderModal(){
   if(ui.pet){renderPetModal();return}
