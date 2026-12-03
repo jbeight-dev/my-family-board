@@ -95,8 +95,10 @@ body.light.pm .sync{color:#FCFCFC}
 .sched{flex:3;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .sched.memobox{flex:2}
 .plus.ic{font-size:17px;min-width:38px;min-height:34px;padding:2px;margin-left:6px}
-.nextev{margin:10px 10px 0;padding:10px 12px;background:var(--yel);color:#000;border:3px solid var(--line);font-size:19px;line-height:1.3;word-break:keep-all}
-.nextev:empty{display:none}
+.ev.next{background:var(--yel);color:#000;border:3px solid var(--line);min-height:60px}
+.ev.next .tm{color:#000;font-size:17px}
+.ev.next .et{font-size:18px;font-weight:700}
+.ev.next .tm::before{content:"⏰ "}
 .sh{display:flex;align-items:center;padding:4px 6px 4px 10px;border-bottom:var(--px) solid var(--line)}
 .sh h2{margin:0;font-weight:700;font-size:18px;flex:1}
 .plus,.tool,.btn,.chipb,.evdel,.addBtn{background:var(--btn);color:var(--ink);font-weight:700;border:3px solid var(--ink);box-shadow:inset -4px -4px 0 var(--g2),0 0 0 2px var(--ring2)}
@@ -446,6 +448,7 @@ function render(){
   h+='</main></div>';
   if(ui.cal)h+=renderCal(tk);
   root.innerHTML=h;
+  markNext();
   if(keep){var el=root.querySelector('[data-in="'+keep.k+'"]'+(keep.m?'[data-m="'+keep.m+'"]':''));if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
   else{var f=root.querySelector("[data-focus]");if(f&&document.activeElement!==f){f.focus()}}
 }
@@ -472,16 +475,15 @@ function renderSide(tk,slot){
   var h='<aside class="side"><div class="clockbox" id="clockbox" data-a="clockMode" role="button" tabindex="0" aria-label="'+clockAria()+'">'+clockInner()+'</div>';
   h+='<div class="wx">'+wxCard("오늘",tk)+wxCard("내일",addDays(tk,1))+'</div>';
   h+='<section class="sched"><div class="sh"><h2>▶ 일정</h2><button class="plus ic" data-a="calOpen" aria-label="달력 보기">📅</button><button class="plus ic" data-a="evNew" aria-label="일정 추가">＋</button></div>'+
-     '<div class="nextev" id="nextev">'+nextInner(tk)+'</div><div class="evs">'+renderEvents(tk,slot)+'</div></section>';
+     '<div class="evs">'+renderEvents(tk,slot)+'</div></section>';
   h+='<section class="sched memobox"><div class="sh"><h2>▶ 대화</h2><button class="plus ic" data-a="chatOpen" aria-label="메모 채팅처럼 보기">💬</button><button class="plus ic" data-a="memoNew" aria-label="메모 쓰기">＋</button></div>'+
      '<div class="memos">'+renderMemos(tk,slot)+'</div></section></aside>';
   return h;
 }
-// 오늘 가장 가까운 다음 일정의 시간·내용 (시계가 1분마다 다시 그림)
-function nextInner(tk){
-  var t=seoul(),n=nextEvent(events,tk,t.h*60+t.mi);
-  if(!n)return "";
-  return '⏰ <b>'+esc(n.e.time)+'</b> '+esc(n.e.t);
+// 오늘 가장 가까운 다음 일정 행을 노랗게 강조 (따로 카드를 만들지 않음, 시계가 1분마다 다시 표시)
+function markNext(){
+  var t=seoul(),n=nextEvent(events,todayKey(),t.h*60+t.mi);
+  root.querySelectorAll(".sched .ev").forEach(function(el){el.classList.toggle("next",!!n&&el.dataset.id===n.e.id)});
 }
 function wxCard(label,k){
   var d=weather&&Array.isArray(weather.days)?weather.days.find(function(x){return x&&x.d===k}):null;
@@ -1067,7 +1069,7 @@ function paintClock(force,swap){
   var t=seoul(),k=t.y+"-"+t.mo+"-"+t.d+" "+t.h+":"+t.mi,cb=document.getElementById("clockbox");
   if(!cb||(!force&&k===clockKey))return;
   clockKey=k;cb.innerHTML=clockInner();
-  var nx=document.getElementById("nextev");if(nx)nx.innerHTML=nextInner(todayKey());
+  markNext();
   cb.setAttribute("aria-label",clockAria());
   if(swap){var st=cb.querySelector(".stage");if(st)st.classList.add("swap")}
 }
