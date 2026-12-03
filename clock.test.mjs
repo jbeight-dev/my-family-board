@@ -22,3 +22,11 @@ assert.deepEqual(handDeg(8, 30), { h: 255, m: 180 });     // 8시 반: 시침은
 assert.deepEqual(handDeg(15, 15), { h: 97.5, m: 90 });
 assert.deepEqual(handDeg(12, 0), { h: 0, m: 0 });
 console.log("clock.test OK");
+
+import { untilKo, nextEvent } from "./clock.js";
+assert.equal(untilKo(80), "1시간 20분"); assert.equal(untilKo(60), "1시간"); assert.equal(untilKo(5), "5분"); assert.equal(untilKo(0), "0분");
+const evs = [{ d: "2026-12-04", time: "17:30", t: "태권도" }, { d: "2026-12-04", time: "15:00", t: "피아노" },
+             { d: "2026-12-04", time: "", t: "종일" }, { d: "2026-12-05", time: "09:00", t: "내일" }];
+assert.deepEqual(nextEvent(evs, "2026-12-04", 13 * 60 + 40), { e: evs[1], left: 80 });
+assert.equal(nextEvent(evs, "2026-12-04", 16 * 60).e.t, "태권도");
+assert.equal(nextEvent(evs, "2026-12-04", 18 * 60), null);

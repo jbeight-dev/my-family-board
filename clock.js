@@ -31,3 +31,19 @@ export function readKo(h, m) {
 export function handDeg(h, m) {
   return { h: (h % 12) * 30 + m / 2, m: m * 6 };
 }
+
+// 다음 일정까지 남은 시간: 75 → "1시간 15분", 60 → "1시간", 5 → "5분"
+export function untilKo(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  return (h ? h + "시간" : "") + (h && m ? " " : "") + (m || !h ? m + "분" : "");
+}
+// 오늘 남은 시간 지정 일정 중 가장 가까운 것 (지금 시각 nowMin = 시*60+분). 없으면 null
+export function nextEvent(list, day, nowMin) {
+  let best = null, bm = 0;
+  for (const e of list) {
+    if (e.d !== day || !/^\d\d:\d\d$/.test(e.time || "")) continue;
+    const m = +e.time.slice(0, 2) * 60 + +e.time.slice(3);
+    if (m >= nowMin && (!best || m < bm)) { best = e; bm = m; }
+  }
+  return best && { e: best, left: bm - nowMin };
+}
