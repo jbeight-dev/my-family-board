@@ -178,6 +178,7 @@ body.pm .dayh .tag{color:#FCFCFC}
 }
 @keyframes xpfade{0%{opacity:1}100%{opacity:0}}
 .name{font-weight:700;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name .pnm{font-size:15px;font-weight:400;color:var(--muted)}
 .prog{display:flex;align-items:center;gap:8px;margin-top:8px}
 .bar{flex:1;height:16px;background:var(--card);border:2px solid var(--line);overflow:hidden;position:relative}
 .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--panel) 10px 12px)}
@@ -494,7 +495,7 @@ function wxCard(label,k){
   return '<div class="wxc"><div class="lb"><span>'+label+'</span><span>'+dl+'</span></div>'+
     '<div class="ict"><span class="ic">'+esc(d.icon||"🌤️")+'</span><span class="tp"><span class="hi">'+esc(d.hi)+'°</span><span style="color:var(--line)">/</span><span class="lo">'+esc(d.lo)+'°</span></span></div>'+
     '<div class="sk">'+esc(d.sky||"")+'</div>'+
-    (d.pop!=null&&d.pop!==""?'<div class="pp" title="강수확률'+(d.dust?' · 미세먼지 '+esc(d.dust):'')+'">☔'+esc(d.pop)+'%'+(d.dust?' · 😷'+(DUST_LIGHT[d.dust]||esc(d.dust)):'')+'</div>':'')+'</div>';
+    (d.pop!=null&&d.pop!==""?'<div class="pp" title="강수확률'+(d.dust?' · 미세먼지 '+esc(d.dust):'')+'">☔'+esc(d.pop)+'%'+(d.dust?' · 미세먼지 '+(DUST_LIGHT[d.dust]||esc(d.dust)):'')+'</div>':'')+'</div>';
 }
 function renderEvents(tk,slot){
   var days=slot==="pm"?[tk,addDays(tk,1)]:[tk],h="";
@@ -518,7 +519,7 @@ function renderCol(m,slot,tk){
   var h='<section class="col" style="--c:'+esc(m.color)+';--c-soft:'+soft(m.color)+'">';
   h+='<div class="head">'+petBtn(m)+'<div class="who">';
   if(ui.edit&&ui.naming===m.id){h+='<input class="nameIn" data-focus data-in="name" data-m="'+m.id+'" value="'+esc(m.name)+'" maxlength="8">'}
-  else{h+='<div class="name" '+(ui.edit?'data-a="name" data-m="'+m.id+'"':'')+'>'+esc(m.name)+(ui.edit?' <small style="font-size:14px;color:var(--sub)">✎</small>':'')+'</div>'}
+  else{h+='<div class="name" '+(ui.edit?'data-a="name" data-m="'+m.id+'"':'')+'>'+esc(m.name)+(ui.edit?' <small style="font-size:14px;color:var(--sub)">✎</small>':' <small class="pnm">'+esc(petOf(m.id).petName||kindOf(m.id).name)+'</small>')+'</div>'}
   h+='<div class="prog"><div class="bar"><i style="width:'+pct+'%;background:'+esc(m.color)+'"></i></div><span class="cnt">'+n+"/"+list.length+'</span></div></div></div>';
   h+=renderWeek(m,tk)+'<div class="cards">';
   if(!ui.edit&&list.length&&n===list.length)h+='<div class="allDone">★ '+(slot==="am"?"아침":"저녁")+' 스테이지 클리어! ★</div>';
@@ -781,7 +782,7 @@ function petOf(cid){var p=pets[cid]||{};return {petName:p.petName||"",totalXp:+p
 function petBtn(m){
   var p=petOf(m.id),st=shownStage(p);
   // 아이 카드의 아바타 자리. 편집 중엔 예전 아바타처럼 색 고르기(pick)
-  return '<button class="pet'+(ui.evolve===m.id?" evolve":"")+'" style="background:'+soft(m.color)+'" data-a="'+(ui.edit?"pick":"petOpen")+'" data-m="'+esc(m.id)+'" aria-label="'+(ui.edit?"색 바꾸기":esc(p.petName||kindOf(m.id).name)+' '+stName(m.id,st)+' 보기')+'">'+
+  return '<button class="pet'+(ui.evolve===m.id?" evolve":"")+'" style="background:'+soft(m.color)+'" data-a="petOpen" data-m="'+esc(m.id)+'" aria-label="'+esc(p.petName||kindOf(m.id).name)+' '+stName(m.id,st)+' 보기">'+
     '<span class="psp">'+petSvg(st,m.id)+'</span><span class="pxp"><i style="width:'+stagePct(p)+'%"></i></span></button>';
 }
 function petCheer(cid){
