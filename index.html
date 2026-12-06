@@ -167,6 +167,8 @@ body.pm .dayh .tag{color:#FCFCFC}
 @keyframes chomp{50%{transform:translateY(6%) scale(1.08,.88)}}
 .yum{position:absolute;right:-28px;top:-18px;background:var(--yel);color:#000;border:2px solid #000;padding:2px 8px;font-weight:700;font-size:16px;pointer-events:none;z-index:1}
 @media (prefers-reduced-motion:reduce){.food{display:none}.pbig.eat svg{animation:none}}
+.petm .pkinds{display:flex;justify-content:center;gap:12px}
+.petm .pkinds .chipb{width:64px;height:56px;font-size:32px;padding:0}
 .petm .pst{text-align:center;font-size:18px}
 .petm .pnext{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.5;padding:10px;border:2px dashed var(--cardline)}
 .petm .pmini{width:56px;height:56px;flex:none;filter:grayscale(1) opacity(.6)}
@@ -674,9 +676,19 @@ modal.addEventListener("click",function(e){
   if(a==="playSel"){renderPlay(+v);var b=modal.querySelector('[data-a="playSel"][data-v="'+v+'"]');if(b)b.focus();return}
   if(ui.pet){
     if(a==="petFeed"){petFeed();return}
+    if(a==="petKind"&&PET_KINDS[v]&&v!==kindKey(ui.pet.m)){
+      var kc=ui.pet.m,old=kindOf(kc),kb={childId:kc,petId:v,updatedAt:Date.now()};
+      if(!pets[kc])kb.createdAt=kb.updatedAt;
+      // 이름을 따로 짓지 않았으면(기본 이름 그대로) 새 종류의 기본 이름으로
+      if(!petOf(kc).petName||petOf(kc).petName===old.name)kb.petName="";
+      if(ui.pet.name===old.name)ui.pet.name=PET_KINDS[v].name;
+      pets[kc]=Object.assign({},pets[kc]||{},kb);renderModal();render();
+      if(db)db.doc("pets/"+kc).merge(kb).catch(writeFail);
+      return;
+    }
     if(a==="petSave"){
       var pn=(ui.pet.name||"").trim();if(!pn){toast("펫 이름을 써 주세요");return}
-      var cid=ui.pet.m,now=Date.now(),body={childId:cid,petId:kindOf(cid).art,petName:pn,updatedAt:now};
+      var cid=ui.pet.m,now=Date.now(),body={childId:cid,petId:kindKey(cid),petName:pn,updatedAt:now};
       if(!pets[cid])body.createdAt=now;
       pets[cid]=Object.assign({},petOf(cid),body);ui.pet=null;renderModal();render();
       if(db)db.doc("pets/"+cid).merge(body).catch(writeFail);
@@ -750,9 +762,6 @@ function writeFail(err){
 
 /* ---------- pixel pet ---------- */
 var PET_PAL={K:"#000",G:"#00A800",L:"#80D010",Y:"#F8B800",W:"#FCFCFC",R:"#F83800",P:"#F8B8F8",O:"#FC9838",B:"#3CBCFC",U:"#6844FC"};
-// 아이별 펫 종류 (그림·기본 이름만 다르고 XP·단계 규칙은 같음)
-var PET_KIND={kid1:{art:"rabbit",baby:"아기 토끼",legend:"전설의 토끼",name:"토토",food:"🥕"}},PET_DEF={art:"dragon",baby:"아기 드래곤",legend:"전설의 드래곤",name:"용용이",food:"🍖"};
-function kindOf(cid){return PET_KIND[cid]||PET_DEF}
 function stName(cid,st){var k=kindOf(cid);return st===1?k.baby:st===4?k.legend:STAGES[st].name}
 var PET_RABBIT=[
  ["................","......KKKK......",".....KWWWWK.....","....KWWPPWWK....","....KWPPPWWK....","...KWWWWWWWWK...","...KWWWWWPPWK...","...KPPWWWPPWK...","...KPPWWWWWWK...","...KWWWWWWWWK...","...KWWWPPWWWK...","....KWWPPWWK....","....KWWWWWWK....",".....KKKKKK.....","................","................"],
@@ -773,8 +782,22 @@ var PET_ART=[
  // 전설: 왕관 + 보라 날개 + 황금 배
  ["K.....YRRY.....K","KK..K.YYYY.K..KK","KUK.KYKYYKYK.KUK","KUUKKGGKKGGKKUUK","KUUKGGGGGGGGKUUK",".KUKGWKGGWKGKUK.",".KUKGKKGGKKGKUK.","..KKGGGGGGGGKK..",
   "..KGGRRRRRRGGK..",".KGGGKKKKKKGGGK.","KGGKYYWYYWYYKGGK","KGKYYYYYYYYYYKGK",".KKYYYYOOYYYYKK.","..KGYYYYYYYYGK..","..KGGK....KGGKGK","..KKKK....KKKKKK"]];
+var PET_PANDA=[
+ ["................","......KKKK......",".....KWWWWK.....","....KWWKKWWK....","....KWKKKWWK....","...KWWWWWWWWK...","...KWWWWWKKWK...","...KKKWWWKKWK...","...KKKWWWWWWK...","...KWWWWWWWWK...","...KWWWKKWWWK...","....KWWKKWWK....","....KWWWWWWK....",".....KKKKKK.....","................","................"],
+ ["................","...KK......KK...","..KKKK....KKKK..","..KKKWWWWWWKKK..","...KWWWWWWWWK...","..KWKKWWWWKKWK..","..KWKWKWWKWKWK..","..KWKKWWWWKKWK..","..KWWWWKKWWWWK..","..KPWWWWWWWWPK..","...KWWWWWWWWK...","..KKKWWWWWWKKK..","..KKKWWWWWWKKK..","...KKWWWWWWKK...","...KKK....KKK...","................"],
+ ["..KK........KK..",".KKKK......KKKK.",".KKKKWWWWWWKKKK.","..KWWWWWWWWWWK..",".KWWKKWWWWKKWWK.",".KWKKWKWWKWKKWK.",".KWWKKWWWWKKWWK.",".KWWWWWKKWWWWWK.",".KPWWWWWWWWWWPK.","..KWWWWWWWWWWK..",".KKKKWWWWWWKKKK.","KKKKKWWWWWWKKKKK",".KKKWWWWWWWWKKK.","..KWWWWWWWWWWK..","..KKKKWWWWKKKK..","...KKK....KKK..."],
+ ["..KK.Y.Y.Y..KK..",".KKKKYYYYY.KKKK.",".KKKKWWWWWWKKKK.","..KWWWWWWWWWWK..",".KWWKKWWWWKKWWK.",".KWKKWKWWKWKKWKG",".KWWKKWWWWKKWWKG",".KWWWWWKKWWWWWKL",".KPWWWWWWWWWWPKG","..KWWWWWWWWWWKKG",".KKKKWWWWWWKKKKL","KKKKKWWWWWWKKKKG",".KKKWWWWWWWWKKKG","..KWWWWWWWWWWK..","..KKKKWWWWKKKK..","...KKK....KKK..."],
+ ["..KK...YY...KK..",".KKKK.YRRY.KKKK.",".KKKKYYYYYYKKKK.","L.KWWWWWWWWWWK.L","LLKWKKWWWWKKWKLL","LLKKKWKWWKWKKKLL","LLKWKKWWWWKKWKLL",".LKWWWWKKWWWWKL.",".LKPWWWWWWWWPKL.","..LKWWWWWWWWKL..",".KKKKWWWWWWKKKK.","KKKKKWYWWYWKKKKK",".KKKWWWWWWWWKKK.","..KWWWWWWWWWWK..","..KKKKWWWWKKKK..","...KKK....KKK..."]];
+// 펫 종류: 아이가 펫 창에서 고름 (pets/{cid}.petId). 그림·기본 이름만 다르고 XP·단계 규칙은 같음
+var PET_KINDS={
+  rabbit:{icon:"🐰",art:PET_RABBIT,baby:"아기 토끼",legend:"전설의 토끼",name:"토토",food:"🥕"},
+  dragon:{icon:"🐲",art:PET_ART,baby:"아기 드래곤",legend:"전설의 드래곤",name:"용용이",food:"🍖"},
+  panda:{icon:"🐼",art:PET_PANDA,baby:"아기 판다",legend:"전설의 판다",name:"팡팡",food:"🎋"}};
+var PET_DEFAULT={kid1:"rabbit"};
+function kindKey(cid){var k=(pets[cid]||{}).petId;return PET_KINDS[k]?k:PET_DEFAULT[cid]||"dragon"}
+function kindOf(cid){return PET_KINDS[kindKey(cid)]}
 function petSvg(stage,cid){
-  var art=kindOf(cid).art==="rabbit"?PET_RABBIT:PET_ART,g=art[stage]||art[0],r="";
+  var art=kindOf(cid).art,g=art[stage]||art[0],r="";
   g.forEach(function(row,y){for(var x=0;x<16;x++){var c=PET_PAL[row.charAt(x)];if(c)r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+c+'"/>'}});
   return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
 }
@@ -835,6 +858,7 @@ function renderPetModal(){
   var cid=ui.pet.m,m=memberById(cid)||{},p=petOf(cid),st=shownStage(p),nx=toNext(p);
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal petm">'+xBtn("evClose")+''+
     '<h3>▶ '+esc(m.name||"")+'의 펫</h3>'+
+    '<div class="pkinds">'+Object.keys(PET_KINDS).map(function(k){return '<button class="chipb'+(k===kindKey(cid)?" on":"")+'" data-a="petKind" data-v="'+k+'" aria-pressed="'+(k===kindKey(cid))+'" aria-label="'+PET_KINDS[k].baby.slice(3)+'">'+PET_KINDS[k].icon+'</button>'}).join("")+'</div>'+
     '<div class="pbig">'+petSvg(st,cid)+'</div>'+
     '<div class="pst"><b>'+stName(cid,st)+'</b> · 누적 '+p.totalXp+' XP</div>'+
     '<div class="pxp big"><i style="width:'+stagePct(p)+'%"></i></div>'+
