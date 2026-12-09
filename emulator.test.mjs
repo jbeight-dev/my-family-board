@@ -85,6 +85,15 @@ await t("펫 이름 변경", async () => {
   assert.equal((await pet(pc, "kid1")).totalXp, p.totalXp);
   await assertSucceeds(setDoc(doc(pc, "pets/kid9"), { childId: "kid9", petName: "새펫", createdAt: 1, updatedAt: 1 }, { merge: true }));
 });
+await t("전설 단계(1000 XP) 넘김 + 펫 종류 변경", async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), "pets/kid3"), { childId: "kid3", petId: "rabbit", petName: "", totalXp: 990, highestUnlockedStage: 3, xpSeq: 99 });
+  });
+  const r = await toggleTask(F, pc, D, "kid3", "leg1", true);
+  assert.equal(r.after.totalXp, 1000); assert.equal(r.after.highestUnlockedStage, 4);
+  await assertSucceeds(setDoc(doc(pc, "pets/kid3"), { childId: "kid3", petId: "panda", petName: "", updatedAt: 1 }, { merge: true }));
+  assert.equal((await pet(pc, "kid3")).totalXp, 1000);
+});
 await t("11. 권한: 비로그인·다른 계정 차단", async () => {
   const anon = env.unauthenticatedContext().firestore();
   const other = env.authenticatedContext("x", { email: "other@family.dev" }).firestore();
