@@ -142,6 +142,11 @@ body.pm .dayh .tag{color:#FCFCFC}
 .ddi b{font-size:13px}
 .sync{font-size:12px;max-width:60px;line-height:1.3;color:#BCBCBC;font-weight:700}
 .board{flex:1;min-height:0;display:grid;gap:18px}
+.kidtabs{display:none;gap:8px}
+.kidtab{flex:1;min-height:52px;padding:8px;font-size:17px;font-weight:700;color:var(--muted);background:var(--chipbg);border:var(--px) solid var(--line)}
+.kidtab small{font-size:13px;font-weight:400}
+.kidtab.on{color:var(--fg);background:var(--panel);border-color:var(--c);box-shadow:inset 0 -6px 0 var(--c)}
+@media (max-width:700px){.kidtabs{display:flex}.board{grid-template-columns:1fr!important}.col.off{display:none}}
 .col{display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
 .head{padding:12px 12px 8px;display:flex;align-items:center;gap:12px}
 .ava{width:60px;height:60px;display:grid;place-items:center;font-size:36px;flex:none;border:2px solid var(--line)}
@@ -445,9 +450,13 @@ function render(){
         '<button class="ddi" role="menuitem" data-a="theme">🌙 화면 테마 <b>'+(THEME==="light"?"일반":"다크")+'</b></button>'+
         '<button class="ddi'+(ui.edit?" on":"")+'" role="menuitemcheckbox" aria-checked="'+ui.edit+'" data-a="edit">✏️ 편집 모드 <b>'+(ui.edit?"켜짐":"꺼짐")+'</b></button>'+
         (ui.edit?'<button class="ddi" role="menuitem" data-a="logout">🚪 로그아웃</button>':''),ui.edit)+'</div></div>';
-  var ks=kids();
+  var ks=kids(),sel=ks.some(function(m){return m.id===ui.kid})?ui.kid:(ks[0]||{}).id;
+  // 좁은 화면(폰)에서는 아이 한 명씩: 위 탭으로 고름 (넓은 화면에선 탭 숨김, 모두 나란히)
+  h+='<div class="kidtabs">'+ks.map(function(m){
+    var l=tasksOf(m.id,slot,tk),n=l.filter(function(t){return isDone(tk,t.id)}).length;
+    return '<button class="kidtab'+(m.id===sel?" on":"")+'" style="--c:'+esc(m.color)+'" data-a="kidTab" data-v="'+esc(m.id)+'" aria-pressed="'+(m.id===sel)+'">'+kindOf(m.id).icon+' '+esc(m.name)+' <small>'+n+'/'+l.length+'</small></button>'}).join("")+'</div>';
   h+='<div class="board" style="grid-template-columns:repeat('+Math.max(ks.length,1)+',1fr)">';
-  ks.forEach(function(m){h+=renderCol(m,slot,tk)});
+  ks.forEach(function(m){h+=renderCol(m,slot,tk).replace('<section class="col"','<section class="col'+(m.id===sel?'':' off')+'"')});
   h+='</div>';
   h+='</main></div>';
   if(ui.cal)h+=renderCal(tk);
@@ -908,6 +917,7 @@ root.addEventListener("click",function(e){
   if(a==="clockHand"){clockSel=clockSel===v?null:v;paintClock(true);var g=root.querySelector('.ana [data-v="'+v+'"]');if(g)g.focus();return}
   if(a==="logout"){doLogout();return}
   if(a!=="evTap"&&a!=="evDel"&&ui.evSel){ui.evSel=null}
+  if(a==="kidTab"){ui.kid=v;render();return}
   if(a==="slot"){ui.slot=v;ui.adding=null;render();return}
   if(a==="edit"){ui.edit=!ui.edit;ui.adding=null;ui.naming=null;render();focusSel('.ddm [data-a="edit"]');return}
   if(a==="evNew"){openEv();return}
