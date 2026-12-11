@@ -252,6 +252,8 @@ body.pm .dayh .tag{color:#FCFCFC}
 .pl{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .pll{display:flex;flex-direction:column;gap:8px}
 .pll .chipb{min-height:48px;padding:10px 14px;font-size:16px;white-space:nowrap}
+.plg{flex-basis:100%;font-size:13px;font-weight:700;color:var(--hl);margin-top:6px}
+.plg:first-child{margin-top:0}
 @media (max-width:640px){.pl{grid-template-columns:1fr}.pll{flex-direction:row;flex-wrap:wrap}}
 .modal h3{margin:0 64px 0 0;font-weight:700;font-size:24px;color:var(--hl)}
 .fl{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px}
@@ -480,10 +482,15 @@ function dropMenu(id,label,items,hot){
     (o?'<div class="ddm" role="menu">'+items+'</div>':'')+'</div>';
 }
 // Playtime 영상 목록: [버튼 이름, 유튜브 embed 경로] — 추가하려면 한 줄 더 넣기
-var PLAY_LIST=[["📅 Days","loINl3Ln6Ck?si=Mp7eoWQO2d3YsDE5"],["🔢 Number","4oNk81e-C6k?si=Namvn_dR1nP81fw0"],["🔢 Number 2","SSDmEwK9ZOI?si=szPN150sg9FRixbz"],["✖️ 구구단","HizPwpUqYtI?si=ZvGVmrHcXo4agQWs"],["🟩 Square Hunt","SvHpxVvFffI?si=z6Sn-4mzRfvwzdd1"],["⛰️ Giants","0PqBotiDjG8?si=cAVBKnjzpVVKxlzU"],["💛 나를 사랑하기","-Z51loHlJgk?si=IG49GLm2mCX5X4rK"],["🧘 요가","xxP1h7sKhn0?si=04vTOQOvCH6zTP5c"],["📖 요가 매뉴얼",null,"yoga-manual.jpg"]];
+// 영상 추가 = 알맞은 분류에 [이름, 유튜브ID] (이미지는 [이름, null, 파일])
+var PLAY_GROUPS=[
+  ["📚 배우기",[["📅 Days","loINl3Ln6Ck?si=Mp7eoWQO2d3YsDE5"],["🔢 Number","4oNk81e-C6k?si=Namvn_dR1nP81fw0"],["🔢 Number 2","SSDmEwK9ZOI?si=szPN150sg9FRixbz"],["✖️ 구구단","HizPwpUqYtI?si=ZvGVmrHcXo4agQWs"]]],
+  ["🟩 넘버블록스",[["🟩 Square Hunt","SvHpxVvFffI?si=z6Sn-4mzRfvwzdd1"],["⛰️ Giants","0PqBotiDjG8?si=cAVBKnjzpVVKxlzU"]]],
+  ["🧘 몸·마음",[["🧘 요가","xxP1h7sKhn0?si=04vTOQOvCH6zTP5c"],["📖 요가 매뉴얼",null,"yoga-manual.jpg"],["💛 나를 사랑하기","-Z51loHlJgk?si=IG49GLm2mCX5X4rK"]]]];
+var PLAY_LIST=[];PLAY_GROUPS.forEach(function(g){g[1].forEach(function(p){p.g=g[0];PLAY_LIST.push(p)})});
 function renderPlay(i){
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm">'+xBtn("evClose")+'<h3>▶ Playtime</h3><div class="pl"><div class="pll">'+
-    PLAY_LIST.map(function(p,j){return '<button class="chipb'+(j===i?" on":"")+'" data-a="playSel" data-v="'+j+'" aria-pressed="'+(j===i)+'">'+p[0]+'</button>'}).join("")+'</div>'+
+    PLAY_LIST.map(function(p,j){return (j&&PLAY_LIST[j-1].g===p.g?'':'<div class="plg">'+p.g+'</div>')+'<button class="chipb'+(j===i?" on":"")+'" data-a="playSel" data-v="'+j+'" aria-pressed="'+(j===i)+'">'+p[0]+'</button>'}).join("")+'</div>'+
     (PLAY_LIST[i][2]?'<a class="pimg" href="'+PLAY_LIST[i][2]+'" target="_blank" rel="noopener" title="크게 보기"><img src="'+PLAY_LIST[i][2]+'" alt="'+PLAY_LIST[i][0]+'"></a></div>':
     '<iframe class="yt" src="https://www.youtube.com/embed/'+PLAY_LIST[i][1]+'" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>')+
     '</div></div>';
@@ -521,6 +528,13 @@ function renderEvents(tk,slot){
     var l=events.filter(function(e){return e.d===k}).sort(function(a,b){return (a.time||"")<(b.time||"")?-1:1});
     if(days.length>1)h+='<div class="dayh'+(k===tk?" today":"")+'"><span class="tag">'+(k===tk?"오늘":"내일")+'</span>'+(+k.slice(5,7))+"/"+(+k.slice(8))+" ("+DAYS[dowOf(k)]+')</div>';
     h+=l.length?l.map(evRow).join(""):'<div class="noev">'+(k===tk?"오늘은":"내일은")+' 일정 없음 🎉</div>';
+  });
+  // 위에 보인 날 이후의 다음 일정 최대 3개 (날짜별 머리글 + D-n)
+  var last=days[days.length-1],up=events.filter(function(e){return e.d>last}).sort(function(a,b){return a.d+(a.time||"")<b.d+(b.time||"")?-1:1}).slice(0,3),pd="";
+  up.forEach(function(e){
+    if(e.d!==pd){pd=e.d;var p=e.d.split("-"),q=tk.split("-"),dn=Math.round((new Date(+p[0],+p[1]-1,+p[2])-new Date(+q[0],+q[1]-1,+q[2]))/864e5);
+      h+='<div class="dayh"><span class="tag">D-'+dn+'</span>'+(+p[1])+"/"+(+p[2])+" ("+DAYS[dowOf(e.d)]+')</div>'}
+    h+=evRow(e);
   });
   return h;
 }
@@ -816,11 +830,13 @@ var PET_PANDA=[
  ["..KK........KK..",".KKKK......KKKK.",".KKKKWWWWWWKKKK.","..KWWWWWWWWWWK..",".KWWKKWWWWKKWWK.",".KWKKWKWWKWKKWK.",".KWWKKWWWWKKWWK.",".KWWWWWKKWWWWWK.",".KPWWWWWWWWWWPK.","..KWWWWWWWWWWK..",".KKKKWWWWWWKKKK.","KKKKKWWWWWWKKKKK",".KKKWWWWWWWWKKK.","..KWWWWWWWWWWK..","..KKKKWWWWKKKK..","...KKK....KKK..."],
  ["..KK.Y.Y.Y..KK..",".KKKKYYYYY.KKKK.",".KKKKWWWWWWKKKK.","..KWWWWWWWWWWK..",".KWWKKWWWWKKWWK.",".KWKKWKWWKWKKWKG",".KWWKKWWWWKKWWKG",".KWWWWWKKWWWWWKL",".KPWWWWWWWWWWPKG","..KWWWWWWWWWWKKG",".KKKKWWWWWWKKKKL","KKKKKWWWWWWKKKKG",".KKKWWWWWWWWKKKG","..KWWWWWWWWWWK..","..KKKKWWWWKKKK..","...KKK....KKK..."],
  ["..KK...YY...KK..",".KKKK.YRRY.KKKK.",".KKKKYYYYYYKKKK.","L.KWWWWWWWWWWK.L","LLKWKKWWWWKKWKLL","LLKKKWKWWKWKKKLL","LLKWKKWWWWKKWKLL",".LKWWWWKKWWWWKL.",".LKPWWWWWWWWPKL.","..LKWWWWWWWWKL..",".KKKKWWWWWWKKKK.","KKKKKWYWWYWKKKKK",".KKKWWWWWWWWKKK.","..KWWWWWWWWWWK..","..KKKKWWWWKKKK..","...KKK....KKK..."]];
+var PET_FROG=[["................","......KKKK......",".....KWWWWK.....","....KWWLLWWK....","....KWLLLWWK....","...KWWWWWWWWK...","...KWWWWWLLWK...","...KLLWWWLLWK...","...KLLWWWWWWK...","...KWWWWWWWWK...","...KWWWLLWWWK...","....KWWLLWWK....","....KWWWWWWK....",".....KKKKKK.....","................","................"],["................","................","...KKK....KKK...","..KWWWK..KWWWK..","..KWKWKKKKWKWK..","..KWWWGGGGWWWK..","..KGGGGGGGGGGK..","..KGPGGGGGGPGK..","..KGGKGGGGKGGK..","..KGGGKKKKGGGK..","...KGGGGGGGGK...","..KGLLLLLLLLGK..","..KGGLLLLLLGGK..",".KGGKKKKKKKKGGK.",".KKKK......KKKK.","................"],["................","..KKKK....KKKK..",".KWWWWK..KWWWWK.",".KWKKWKKKKWKKWK.",".KWKKWGGGGWKKWK.",".KGWWGGGGGGWWGK.","KGGGGGGGGGGGGGGK","KGPGGGGGGGGGGPGK","KGGKGGGGGGGGKGGK","KGGGKKKKKKKKGGGK",".KGGGGGGGGGGGGK.",".KGLLLLLLLLLLGK.",".KGLLLLLLLLLLGK.",".KGGLLLLLLLLGGK.","KGGGKKKKKKKKGGGK","KKKKK......KKKKK"],["......Y..Y......","..KKKKYYYYKKKK..",".KWWWWK..KWWWWK.",".KWKKWKKKKWKKWK.",".KWKKWGGGGWKKWK.",".KGWWGGGGGGWWGK.","KGGGGGGGGGGGGGGK","KGPGGGGGGGGGGPGK","KGGKGGGGGGGGKGGK","KGGGKKKKKKKKGGGK",".KGGGGGGGGGGGGK.",".KGLLLLLLLLLLGK.",".KGLLLLLLLLLLGK.",".KGGLLLLLLLLGGK.","KGGGKKKKKKKKGGGK","KKKKK......KKKKK"],["..B...YRRY...B..","..KKKKYYYYKKKK..",".KWWWWK..KWWWWK.",".KWKKWKKKKWKKWK.",".KWKKWGGGGWKKWK.",".KGWWGGGGGGWWGK.","KGGGGGGGGGGGGGGK","KGPGGGGGGGGGGPGK","KGGKGGGGGGGGKGGK","KGGGKKKKKKKKGGGK",".KGGGGGGGGGGGGK.","BKGLLLLLLLLLLGKB","BKGLLLLLLLLLLGKB",".KGGLLLLLLLLGGK.","KGGGKKKKKKKKGGGK","KKKKK......KKKKK"]];
 // 펫 종류: 알에서 나온 펫은 펫 창의 🎲로 바꿈 (pets/{cid}.petId). 그림·기본 이름만 다르고 XP·단계 규칙은 같음
 var PET_KINDS={
   rabbit:{icon:"🐰",art:PET_RABBIT,baby:"아기 토끼",legend:"전설의 토끼",name:"토토",food:"🥕"},
   dragon:{icon:"🐲",art:PET_ART,baby:"아기 드래곤",legend:"전설의 드래곤",name:"용용이",food:"🍖"},
-  panda:{icon:"🐼",art:PET_PANDA,baby:"아기 판다",legend:"전설의 판다",name:"팡팡",food:"🎋"}};
+  panda:{icon:"🐼",art:PET_PANDA,baby:"아기 판다",legend:"전설의 판다",name:"팡팡",food:"🎋"},
+  frog:{icon:"🐸",art:PET_FROG,baby:"아기 개구리",legend:"전설의 개구리",name:"개굴이",food:"🪰"}};
 var PET_DEFAULT={kid1:"rabbit"};
 function kindKey(cid){var k=(pets[cid]||{}).petId;return PET_KINDS[k]?k:PET_DEFAULT[cid]||"dragon"}
 function kindOf(cid){return PET_KINDS[kindKey(cid)]}
