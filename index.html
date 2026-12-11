@@ -479,7 +479,7 @@ function dropMenu(id,label,items,hot){
     (o?'<div class="ddm" role="menu">'+items+'</div>':'')+'</div>';
 }
 // Playtime 영상 목록: [버튼 이름, 유튜브 embed 경로] — 추가하려면 한 줄 더 넣기
-var PLAY_LIST=[["📅 Days","loINl3Ln6Ck?si=Mp7eoWQO2d3YsDE5"],["🔢 Number","4oNk81e-C6k?si=Namvn_dR1nP81fw0"],["🔢 Number 2","SSDmEwK9ZOI?si=szPN150sg9FRixbz"],["✖️ 구구단","HizPwpUqYtI?si=ZvGVmrHcXo4agQWs"],["🧘 요가","xxP1h7sKhn0?si=04vTOQOvCH6zTP5c"],["📖 요가 매뉴얼",null,"yoga-manual.jpg"]];
+var PLAY_LIST=[["📅 Days","loINl3Ln6Ck?si=Mp7eoWQO2d3YsDE5"],["🔢 Number","4oNk81e-C6k?si=Namvn_dR1nP81fw0"],["🔢 Number 2","SSDmEwK9ZOI?si=szPN150sg9FRixbz"],["✖️ 구구단","HizPwpUqYtI?si=ZvGVmrHcXo4agQWs"],["🟩 Square Hunt","SvHpxVvFffI?si=z6Sn-4mzRfvwzdd1"],["⛰️ Giants","0PqBotiDjG8?si=cAVBKnjzpVVKxlzU"],["💛 나를 사랑하기","-Z51loHlJgk?si=IG49GLm2mCX5X4rK"],["🧘 요가","xxP1h7sKhn0?si=04vTOQOvCH6zTP5c"],["📖 요가 매뉴얼",null,"yoga-manual.jpg"]];
 function renderPlay(i){
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm">'+xBtn("evClose")+'<h3>▶ Playtime</h3><div class="pl"><div class="pll">'+
     PLAY_LIST.map(function(p,j){return '<button class="chipb'+(j===i?" on":"")+'" data-a="playSel" data-v="'+j+'" aria-pressed="'+(j===i)+'">'+p[0]+'</button>'}).join("")+'</div>'+
