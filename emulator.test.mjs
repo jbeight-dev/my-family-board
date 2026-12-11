@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { initializeApp } from "firebase/app";
 import { getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, runTransaction, writeBatch } from "firebase/firestore";
-import { toggleTask } from "./pet.js";
+import { toggleTask, hatch } from "./pet.js";
 
 // 실제 규칙 파일을 쓰되, 가족 이메일 목록만 테스트 계정으로 바꿈
 const rules = readFileSync(new URL("./firestore.rules", import.meta.url), "utf8")
@@ -93,6 +93,25 @@ await t("전설 단계(1000 XP) 넘김 + 펫 종류 변경", async () => {
   assert.equal(r.after.totalXp, 1000); assert.equal(r.after.highestUnlockedStage, 4);
   await assertSucceeds(setDoc(doc(pc, "pets/kid3"), { childId: "kid3", petId: "panda", petName: "", updatedAt: 1 }, { merge: true }));
   assert.equal((await pet(pc, "kid3")).totalXp, 1000);
+});
+await t("알 낳기: 전설만, 도감 1개 추가, 새 알부터 다시", async () => {
+  const p = await pet(pc, "kid3");                       // 위 테스트: 1000 XP, 전설, 판다
+  // 조작 차단: base를 임의 값으로 / 도감만 늘리기 / 도감 2개 추가 / 단계 유지
+  await assertFails(setDoc(doc(pc, "pets/kid3"), { base: 500, highestUnlockedStage: 0, dex: [{ k: "panda" }] }, { merge: true }));
+  await assertFails(setDoc(doc(pc, "pets/kid3"), { dex: [{ k: "panda" }] }, { merge: true }));
+  await assertFails(setDoc(doc(pc, "pets/kid3"), { base: 1000, highestUnlockedStage: 0, dex: [{ k: "a" }, { k: "b" }] }, { merge: true }));
+  await assertFails(setDoc(doc(pc, "pets/kid3"), { base: 1000, highestUnlockedStage: 4, dex: [{ k: "panda" }] }, { merge: true }));
+  await assertSucceeds(setDoc(doc(pc, "pets/kid3"), hatch(p, 1), { merge: true }));
+  let q = await pet(pc, "kid3");
+  assert.equal(q.totalXp, 1000); assert.equal(q.base, 1000); assert.equal(q.highestUnlockedStage, 0); assert.equal(q.dex[0].k, "panda");
+  // 알 상태에선 또 낳기 불가
+  await assertFails(setDoc(doc(pc, "pets/kid3"), { ...hatch({ ...q, highestUnlockedStage: 4 }, 2), base: 1000 }, { merge: true }));
+  // 새 알도 체크로 성장 (지금 펫 XP 기준 단계)
+  for (let i = 0; i < 5; i++) await toggleTask(F, pc, D, "kid3", "egg" + i, true);
+  q = await pet(pc, "kid3");
+  assert.equal(q.totalXp, 1050); assert.equal(q.highestUnlockedStage, 1); assert.equal(q.dex.length, 1);
+  await toggleTask(F, pc, D, "kid3", "egg0", false);      // 해제도 정상
+  assert.equal((await pet(pc, "kid3")).totalXp, 1040);
 });
 await t("11. 권한: 비로그인·다른 계정 차단", async () => {
   const anon = env.unauthenticatedContext().firestore();
