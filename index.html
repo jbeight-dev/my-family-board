@@ -302,6 +302,8 @@ body.pm .dayh .tag{color:#FFF}
 .chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .chipb{padding:9px 12px;font-size:15px}
 .chips input{width:auto;padding:8px 10px;font-size:15px}
+.tmin{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.chips .inp.num{width:64px;text-align:center;font-size:20px;font-weight:700}
 
 /* calendar view */
 .calBg{position:fixed;inset:0;z-index:30;background:var(--veil);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:16px 16px 28px;display:flex}
@@ -410,7 +412,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, collection, query, where, onSnapshot, setDoc, updateDoc, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { XP_PER_TASK, STAGES, LEGEND, shownStage, toNext, stagePct, toggleTask, hatch } from "./pet.js";
-import { seoul, themeOf, THEMES, hhmm, readKo, handDeg, nextEvent } from "./clock.js";
+import { seoul, themeOf, THEMES, hhmm, readKo, handDeg, nextEvent, to24 } from "./clock.js";
 import { firebaseConfig, WEATHER } from "./firebase-config.js";
 
 /* Firestore를 대시보드가 쓰는 간단한 db 형태로 감싸는 어댑터 */
@@ -709,7 +711,7 @@ function renderCal(tk){
 }
 function openCal(k){var p=k.split("-");ui.cal={y:+p[0],m:+p[1]-1,sel:k};render()}
 function shiftMonth(n){var c=ui.cal,d=new Date(c.y,c.m+n,1);c.y=d.getFullYear();c.m=d.getMonth();var k=keyOf(d),tk=todayKey();c.sel=(tk.slice(0,7)===k.slice(0,7))?tk:k;render()}
-function openEv(d){var tk=todayKey();ui.ev={t:"",d:d||tk,time:"",who:[]};renderModal();setTimeout(function(){var i=modal.querySelector("#evT");if(i)i.focus()},50)}
+function openEv(d){var tk=todayKey();ui.ev={t:"",d:d||tk,ap:"",hh:"",mm:"",who:[]};renderModal();setTimeout(function(){var i=modal.querySelector("#evT");if(i)i.focus()},50)}
 
 function ago(t){var d=(Date.now()-t)/60000;if(d<1)return "방금";if(d<60)return Math.floor(d)+"분 전";if(d<1440)return Math.floor(d/60)+"시간 전";var x=new Date(t);return (x.getMonth()+1)+"/"+x.getDate()}
 // ponytail: 비 기준 강수확률 70%, 바꾸려면 숫자만 수정
@@ -769,7 +771,9 @@ function renderModal(){
     '<div><div class="fl">무엇을</div><input id="evT" class="inp" placeholder="예: 도은 피아노 학원, 할머니댁 방문" maxlength="30" value="'+esc(e.t)+'"></div>'+
     '<div><div class="fl">언제</div><div class="chips">'+dchips.map(function(c){return '<button class="chipb'+(e.d===c[0]?" on":"")+'" data-a="evD" data-v="'+c[0]+'">'+c[1]+'</button>'}).join("")+
       '<input type="date" id="evDate" class="inp'+(custom?" on":"")+'" value="'+esc(e.d)+'"></div></div>'+
-    '<div><div class="fl">몇 시</div><div class="chips"><button class="chipb'+(e.time?"":" on")+'" data-a="evAll">종일</button><input type="time" id="evTime" class="inp" value="'+esc(e.time)+'"></div></div>'+
+    // 몇 시: 종일 / 오전 / 오후 중 고르고, 오전·오후면 시·분을 숫자로
+    '<div><div class="fl">몇 시</div><div class="chips">'+[["","종일"],["am","오전"],["pm","오후"]].map(function(c){return '<button class="chipb'+(e.ap===c[0]?" on":"")+'" data-a="evAp" data-v="'+c[0]+'" aria-pressed="'+(e.ap===c[0])+'">'+c[1]+'</button>'}).join("")+
+      (e.ap?'<span class="tmin"><input type="text" inputmode="numeric" maxlength="2" id="evHH" class="inp num" placeholder="시" aria-label="시 (1~12)" value="'+esc(e.hh)+'">시 <input type="text" inputmode="numeric" maxlength="2" id="evMM" class="inp num" placeholder="00" aria-label="분 (0~59)" value="'+esc(e.mm)+'">분</span>':'')+'</div></div>'+
     '<div><div class="fl">누구</div><div class="chips"><button class="chipb'+(e.who.length?"":" on")+'" data-a="evWhoAll">👨‍👩‍👧‍👦 가족 모두</button>'+
       members().map(function(m){return '<button class="chipb'+(e.who.indexOf(m.id)>=0?" on":"")+'" data-a="evWho" data-v="'+m.id+'">'+esc(m.emoji)+' '+esc(m.name)+'</button>'}).join("")+'</div></div>'+
     '<div class="row"><button class="btn pri" data-a="evSave">저장</button></div>'+
@@ -782,7 +786,8 @@ modal.addEventListener("input",function(e){
   if(!ui.ev)return;
   if(e.target.id==="evT")ui.ev.t=e.target.value;
   if(e.target.id==="evDate"&&e.target.value){ui.ev.d=e.target.value;var keepT=ui.ev.t;renderModal()}
-  if(e.target.id==="evTime"){ui.ev.time=e.target.value;var b=modal.querySelector('[data-a="evAll"]');if(b)b.classList.toggle("on",!ui.ev.time)}
+  if(e.target.id==="evHH")ui.ev.hh=e.target.value;
+  if(e.target.id==="evMM")ui.ev.mm=e.target.value;
 });
 modal.addEventListener("click",function(e){
   var el=e.target.closest("[data-a]");
@@ -860,12 +865,14 @@ modal.addEventListener("click",function(e){
   }
   if(!ui.ev)return;
   if(a==="evD"){ui.ev.d=v;renderModal();return}
-  if(a==="evAll"){ui.ev.time="";renderModal();return}
+  if(a==="evAp"){ui.ev.ap=v;renderModal();var hi=modal.querySelector("#evHH");if(hi&&!ui.ev.hh)hi.focus();return}
   if(a==="evWhoAll"){ui.ev.who=[];renderModal();return}
   if(a==="evWho"){var i=ui.ev.who.indexOf(v);if(i>=0)ui.ev.who.splice(i,1);else ui.ev.who.push(v);if(ui.ev.who.length===members().length)ui.ev.who=[];renderModal();return}
   if(a==="evSave"){
     var t=(ui.ev.t||"").trim();if(!t){toast("일정 내용을 입력해 주세요");return}
-    var id=uid("e"),doc={d:ui.ev.d,time:ui.ev.time||"",t:t,who:ui.ev.who.slice()};
+    var time=ui.ev.ap?to24(ui.ev.ap,ui.ev.hh,ui.ev.mm):"";
+    if(time===null){toast(/^\d{1,2}$/.test(String(ui.ev.hh).trim())&&+ui.ev.hh>=1&&+ui.ev.hh<=12?"분은 0~59 숫자로 써 주세요":"몇 시인지 1~12 숫자로 써 주세요");var hf=modal.querySelector("#evHH");if(hf)hf.focus();return}
+    var id=uid("e"),doc={d:ui.ev.d,time:time,t:t,who:ui.ev.who.slice()};
     events.push(Object.assign({id:id},doc));ui.ev=null;renderModal();render();
     banner("새로운 가족의 기록이 세워졌습니다",t,"scroll");
     if(db){db.collection("events").doc(id).set(doc).catch(function(err){writeFail(err)})}

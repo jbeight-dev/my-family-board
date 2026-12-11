@@ -29,3 +29,10 @@ const evs = [{ d: "2026-12-04", time: "17:30", t: "태권도" }, { d: "2026-12-0
 assert.deepEqual(nextEvent(evs, "2026-12-04", 13 * 60 + 40), { e: evs[1], left: 80 });
 assert.equal(nextEvent(evs, "2026-12-04", 16 * 60).e.t, "태권도");
 assert.equal(nextEvent(evs, "2026-12-04", 18 * 60), null);
+
+import { to24 } from "./clock.js";
+assert.equal(to24("am", "9", ""), "09:00"); assert.equal(to24("am", "12", "5"), "00:05");   // 오전 12시 = 자정
+assert.equal(to24("pm", "3", "30"), "15:30"); assert.equal(to24("pm", "12", ""), "12:00"); // 오후 12시 = 정오
+assert.equal(to24("pm", " 7 ", "05"), "19:05");
+for (const [h, m] of [["", ""], ["0", ""], ["13", ""], ["3", "60"], ["3.5", ""], ["-1", ""], ["a", ""]]) assert.equal(to24("am", h, m), null);
+console.log("to24 OK");

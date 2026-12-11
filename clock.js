@@ -42,3 +42,10 @@ export function nextEvent(list, day, nowMin) {
   }
   return best && { e: best, left: bm - nowMin };
 }
+
+// 일정 시간 입력: 오전/오후 + 시(1~12) + 분(빈칸=0) → "HH:MM". 숫자가 틀리면 null
+export function to24(ap, h, m) {
+  h = String(h).trim(); m = String(m == null ? "" : m).trim() || "0";
+  if (!/^\d{1,2}$/.test(h) || !/^\d{1,2}$/.test(m) || +h < 1 || +h > 12 || +m > 59) return null;
+  return hhmm(+h % 12 + (ap === "pm" ? 12 : 0), +m);
+}
