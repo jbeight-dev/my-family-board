@@ -1148,12 +1148,13 @@ function start(){
         .concat(DEFAULT_CFG.tasks.filter(function(t){return (t.m==="kid1"||t.m==="kid2")&&t.s==="pm"}));
       db.doc("config/main").update({tasks:x.tasks}).catch(writeFail);
     }
-    // one-time: 도은 토·일 아침 "영어단어 5번 쓰기" (이 기기에서 한 번만 → 나중에 지워도 다시 생기지 않음)
-    try{if(!localStorage.getItem("famdash_mig_engword")){
-      if((x.tasks||[]).some(function(t){return t.id==="kid1am_engword"}))localStorage.setItem("famdash_mig_engword","1");
-      else{x.tasks=(x.tasks||[]).concat([{id:"kid1am_engword",m:"kid1",s:"am",t:"영어단어 5번 쓰기",i:"📝",w:[6,0]}]);
-        db.doc("config/main").update({tasks:x.tasks}).then(function(){try{localStorage.setItem("famdash_mig_engword","1")}catch(e){}},writeFail)}
-    }}catch(e){}
+    // one-time 할 일 추가 (기기마다 한 번만 → 나중에 지워도 다시 생기지 않음). 새 항목은 끝에 붙이기
+    [["famdash_mig_engword",{id:"kid1am_engword",m:"kid1",s:"am",t:"영어단어 5번 쓰기",i:"📝",w:[6,0]}],   // 도은 토·일 아침
+     ["famdash_mig_engmem",{id:"kid1am_engmem",m:"kid1",s:"am",t:"영어단어 3개 외우기",i:"🧠",w:[0]}]    // 도은 일 아침
+    ].forEach(function(g){try{var k=g[0],nt=g[1];if(localStorage.getItem(k))return;
+      if((x.tasks||[]).some(function(t){return t.id===nt.id})){localStorage.setItem(k,"1");return}
+      x.tasks=(x.tasks||[]).concat([nt]);
+      db.doc("config/main").update({tasks:x.tasks}).then(function(){try{localStorage.setItem(k,"1")}catch(e){}},writeFail)}catch(e){}});
     // don't clobber an inline edit in progress
     cfg={members:JSON.parse(JSON.stringify(x.members||[])),tasks:JSON.parse(JSON.stringify(x.tasks||[]))};
     conn="ok";render();
