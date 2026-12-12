@@ -538,7 +538,7 @@ function evRow(e){
     (sel?'<button class="evdel" data-a="evDel" data-id="'+esc(e.id)+'">삭제</button>':'')+'</div>';
 }
 // 이름표 배경색을 아이 색과 다르게 할 때 (도은: 노란색)
-var NAME_BG={kid1:"#F8B800"};
+var NAME_BG={kid1:"#FFD23F"};
 function renderCol(m,slot,tk){
   var list=tasksOf(m.id,slot,ui.edit?null:tk);
   var n=list.filter(function(t){return isDone(tk,t.id)}).length;
