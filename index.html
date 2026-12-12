@@ -235,8 +235,9 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 /* 따라쓰기: 칸 아래에 흐린 글자 + 점선 십자 (칠한 것이 위에 보임) */
 .cboard .guide path{stroke:#F0A8A8;stroke-width:1;stroke-dasharray:4 4}
 .cboard .guide text{font-family:var(--sans);font-weight:500;font-size:150px;fill:#E2E2E2;text-anchor:middle;dominant-baseline:central}
-.lgrid{display:grid;grid-template-columns:repeat(4,52px);gap:8px}
-.pll .chipb.lt{min-height:52px;padding:0;font-size:24px;white-space:nowrap}
+.modal.colorm .pll{max-height:calc(100vh - 150px);overflow-y:auto;padding:2px 4px 4px 2px}
+.lgrid{display:grid;grid-template-columns:repeat(5,46px);gap:6px}
+.pll .chipb.lt{min-height:46px;padding:0;font-size:22px;white-space:nowrap}
 .cboard path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ctools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .sw{width:48px;height:48px;border:2px solid var(--ink)}
@@ -525,13 +526,15 @@ function evRow(e){
   return '<div class="ev'+(sel?" sel":"")+'" data-a="evTap" data-id="'+esc(e.id)+'" role="button"><span class="tm'+(e.time?"":" all")+'">'+(e.time?esc(e.time):"종일")+'</span><span class="ws">'+who+'</span><span class="et">'+esc(e.t)+'</span>'+
     (sel?'<button class="evdel" data-a="evDel" data-id="'+esc(e.id)+'">삭제</button>':'')+'</div>';
 }
+// 이름표 배경색을 아이 색과 다르게 할 때 (도은: 노란색)
+var NAME_BG={kid1:"#F8B800"};
 function renderCol(m,slot,tk){
   var list=tasksOf(m.id,slot,ui.edit?null:tk);
   var n=list.filter(function(t){return isDone(tk,t.id)}).length;
   var h='<section class="col" style="--c:'+esc(m.color)+';--c-soft:'+soft(m.color)+'">';
   h+='<div class="head">'+petBtn(m)+'<div class="who">';
   if(ui.edit&&ui.naming===m.id){h+='<input class="nameIn" data-focus data-in="name" data-m="'+m.id+'" value="'+esc(m.name)+'" maxlength="8">'}
-  else{h+='<div class="name" '+(ui.edit?'data-a="name" data-m="'+m.id+'"':'')+'><span class="tag">'+esc(m.name)+(ui.edit?' ✎':'')+'</span>'+(ui.edit?'':'<span class="pnm">'+esc(petOf(m.id).petName||kindOf(m.id).name)+'</span>')+'</div>'}
+  else{h+='<div class="name" '+(ui.edit?'data-a="name" data-m="'+m.id+'"':'')+'><span class="tag"'+(NAME_BG[m.id]?' style="background:'+NAME_BG[m.id]+'"':'')+'>'+esc(m.name)+(ui.edit?' ✎':'')+'</span>'+(ui.edit?'':'<span class="pnm">'+esc(petOf(m.id).petName||kindOf(m.id).name)+'</span>')+'</div>'}
   // 할 일마다 별 하나: 다 한 것은 노란 별
   if(!ui.edit)h+='<div class="prog">'+list.map(function(t){return pxStar(isDone(tk,t.id)?"#FFD23F":"#FFFFFF",26)}).join("")+
     '<span class="left">'+(!list.length?"오늘은 쉬는 날":n===list.length?"다 했다! 🎉":(list.length-n)+"개 남았어!")+'</span></div>';
@@ -920,9 +923,10 @@ var COLOR_PICS=[
   ["butterfly","🦋 나비","M96 60Q100 50 104 60V150Q100 160 96 150ZM98 56Q90 30 78 28M102 56Q110 30 122 28M96 75C60 20 15 40 30 90C40 110 80 105 96 95ZM104 75C140 20 185 40 170 90C160 110 120 105 104 95ZM96 105C60 105 35 140 55 160C75 175 92 145 96 125ZM104 105C140 105 165 140 145 160C125 175 108 145 104 125Z"+circ(57,66,10)+circ(143,66,10)+circ(66,142,6)+circ(134,142,6)],
   ["car","🚗 자동차","M20 140V110Q20 100 30 100H55L75 70H135L155 100H175Q185 100 185 110V140ZM65 100L80 78H103V100ZM111 100V78H130L146 100ZM172 110H184V122H172ZM5 165H195"+circ(60,145,18)+circ(145,145,18)+circ(60,145,6)+circ(145,145,6)],
   ["paper","📄 빈 종이",""]];
-// 한글 따라쓰기: [저장 id, 버튼 글자, "", 따라 쓸 글자]. 흐린 글자 위에 손가락으로 따라 씀 (색칠하기와 같은 판·저장)
+// 따라쓰기: [저장 id, 버튼 글자, "", 따라 쓸 글자, 묶음 이름]. 흐린 글자 위에 손가락으로 따라 씀 (색칠하기와 같은 판·저장)
 // 글자를 더하려면 문자열 끝에 붙이기 (중간에 끼우면 저장 id가 밀림)
-"가나다라마바사아자차카타파하".split("").forEach(function(c,i){COLOR_PICS.push(["write"+i,c,"",c])});
+"가나다라마바사아자차카타파하".split("").forEach(function(c,i){COLOR_PICS.push(["write"+i,c,"",c,"✏️ 한글 따라쓰기"])});
+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(c,i){COLOR_PICS.push(["abc"+i,c,"",c,"🔤 ABC 따라쓰기"])});
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
 var BRUSH=[12,28,56];   // 붓 굵기 (캔버스 800 기준)
 var cv=null,cx=null,drawing={},colorDirty=false,colorT=null,colorShown=null;
@@ -931,7 +935,8 @@ function renderColor(){
   var u=ui.color,p=COLOR_PICS[u.p];
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll">'+
     COLOR_PICS.map(function(q,j){
-      var head=!j?'<div class="plg">🖍 색칠</div>':q[3]&&!COLOR_PICS[j-1][3]?'<div class="plg">✏️ 따라쓰기</div><div class="lgrid">':'';
+      // 묶음이 바뀌는 자리에 머리글 (글자 묶음은 바둑판 칸으로)
+      var pq=j?COLOR_PICS[j-1]:null,g=q[4]||"🖍 색칠",head=pq&&(pq[4]||"🖍 색칠")===g?'':(pq&&pq[3]?'</div>':'')+'<div class="plg">'+g+'</div>'+(q[3]?'<div class="lgrid">':'');
       return head+'<button class="chipb'+(q[3]?" lt":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'}).join("")+'</div></div>'+
     '<div class="cbox"><div class="cboard">'+(p[3]?'<svg class="guide" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 0V200M0 100H200"/><text x="100" y="100">'+p[3]+'</text></svg>':'')+'<canvas width="800" height="800" aria-label="'+(p[3]?p[3]+' 따라쓰기 판':'색칠 판')+'"></canvas><svg viewBox="0 0 200 200" aria-hidden="true"><path d="'+p[2]+'"/></svg></div>'+
     '<div class="ctools">'+PAINT.map(function(c){return '<button class="sw" data-a="colorPick" data-v="'+c+'" style="background:'+c+'" aria-label="색 '+c+'"></button>'}).join("")+'</div>'+
@@ -1121,6 +1126,12 @@ function start(){
         .concat(DEFAULT_CFG.tasks.filter(function(t){return (t.m==="kid1"||t.m==="kid2")&&t.s==="pm"}));
       db.doc("config/main").update({tasks:x.tasks}).catch(writeFail);
     }
+    // one-time: 도은 토·일 아침 "영어단어 5번 쓰기" (이 기기에서 한 번만 → 나중에 지워도 다시 생기지 않음)
+    try{if(!localStorage.getItem("famdash_mig_engword")){
+      if((x.tasks||[]).some(function(t){return t.id==="kid1am_engword"}))localStorage.setItem("famdash_mig_engword","1");
+      else{x.tasks=(x.tasks||[]).concat([{id:"kid1am_engword",m:"kid1",s:"am",t:"영어단어 5번 쓰기",i:"📝",w:[6,0]}]);
+        db.doc("config/main").update({tasks:x.tasks}).then(function(){try{localStorage.setItem("famdash_mig_engword","1")}catch(e){}},writeFail)}
+    }}catch(e){}
     // don't clobber an inline edit in progress
     cfg={members:JSON.parse(JSON.stringify(x.members||[])),tasks:JSON.parse(JSON.stringify(x.tasks||[]))};
     conn="ok";render();
