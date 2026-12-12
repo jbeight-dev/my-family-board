@@ -103,6 +103,16 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .tool.k1{background:var(--red);color:#FFF}
 .tool.k2{background:var(--grn);color:#FFF}
 .tool.k3{background:var(--blu);color:#FFF}
+.tool.k4{background:var(--pur);color:#FFF;min-width:132px;justify-content:center;font-variant-numeric:tabular-nums}
+.tool.k4.on{background:var(--yel);color:var(--ink)}
+/* 타이머 창 */
+.modal.tmrm{width:min(520px,100%)}
+.tbig{font-family:var(--px);font-weight:700;font-size:96px;line-height:1;text-align:center;padding:20px 0;background:var(--ink);color:var(--yel);border:var(--b);font-variant-numeric:tabular-nums}
+.tbig.end{color:#FF6B5C}
+.tbar{height:28px;border:var(--b);background:#FFF}
+.tbar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--grn) 0 18px,#2E8B2E 18px 20px);transition:width .25s linear}
+.tpre{justify-content:center}
+.tpre .chipb{min-width:64px;font-size:18px}
 .tool.gear{min-width:52px;justify-content:center;background:#D9D2C0;font-size:15px}
 .tool.gear.on{background:var(--yel)}
 .calh .tool{min-height:46px;font-size:16px}
@@ -453,6 +463,7 @@ function render(){
       '<button class="slot pm'+(slot==="pm"?" on":"")+'" data-a="slot" data-v="pm" aria-pressed="'+(slot==="pm")+'">🌙 저녁</button></div>'+
     '<div class="tools">'+
       '<button class="tool k1" data-a="play">📺 영상</button><button class="tool k2" data-a="color">🎨 색칠</button>'+
+      '<button class="tool k4'+(tmr.end?" on":"")+'" data-a="timer" id="tmrBtn">'+tmrLabel()+'</button>'+
       dropMenu("abc","🔤 영어",MORE_LINKS.map(function(l){return '<a class="ddi" role="menuitem" data-a="menuLink" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>'}).join(""),false,"k3")+
       dropMenu("set",ic("settings")+(ui.edit?" 편집 중":""),
         '<button class="ddi'+(ui.edit?" on":"")+'" role="menuitemcheckbox" aria-checked="'+ui.edit+'" data-a="edit"><span>'+ic("pencil")+' 편집 모드</span><b>'+(ui.edit?"켜짐":"꺼짐")+'</b></button>'+
@@ -644,6 +655,7 @@ function renderMemoModal(){
     '<div class="row"><button class="btn pri" data-a="mSave">'+(m.id?"저장":"보내기")+'</button></div></div></div>';
 }
 function renderModal(){
+  if(ui.timer){renderTimer();return}
   if(ui.color){renderColor();return}
   if(ui.pet){renderPetModal();return}
   if(ui.memo){renderMemoModal();return}
@@ -678,8 +690,15 @@ modal.addEventListener("click",function(e){
   var el=e.target.closest("[data-a]");
   if(!el){return}
   var a=el.dataset.a,v=el.dataset.v;
-  if(a==="evClose"){if(el.classList.contains("modalBg")&&e.target!==el)return;if(ui.color){colorSave();ui.color=null;cv=null}ui.ev=null;ui.memo=null;ui.pet=null;renderModal();return}
+  if(a==="evClose"){if(el.classList.contains("modalBg")&&e.target!==el)return;if(ui.color){colorSave();ui.color=null;cv=null}ui.ev=null;ui.memo=null;ui.pet=null;ui.timer=null;renderModal();return}
   if(a==="playSel"){renderPlay(+v);var b=modal.querySelector('[data-a="playSel"][data-v="'+v+'"]');if(b)b.focus();return}
+  if(ui.timer){
+    if(a==="tmrSet"){tmrSet(+v*60000);return}
+    if(a==="tmrAdd"){tmrAdd(+v);return}
+    if(a==="tmrReset"){tmrSet(tmr.total);return}
+    if(a==="tmrGo"){audio();if(tmr.end)tmrRun(false);else{if(tmrLeft()<=0)tmr.left=tmr.total;tmrRun(true)}return}
+    return;
+  }
   if(ui.color){
     if(a==="colorPic"){colorSave();ui.color.p=+v;renderColor();return}
     if(a==="colorPick"){ui.color.c=v;ui.color.er=false;colorTools();return}
@@ -1040,6 +1059,7 @@ root.addEventListener("click",function(e){
   if(a==="evNewDay"){openEv(v);return}
   if(a==="calOpen"){openCal(todayKey());return}
   if(a==="play"){renderPlay(0);return}
+  if(a==="timer"){ui.timer=true;renderModal();return}
   if(a==="color"){ui.color={p:0,c:PAINT[0],w:28,er:false};renderColor();return}
   if(a==="calSel"){ui.cal.sel=v;ui.evSel=null;var p=v.split("-");if(+p[1]-1!==ui.cal.m){ui.cal.y=+p[0];ui.cal.m=+p[1]-1}render();return}
   if(a==="calPrev"){shiftMonth(-1);return}
@@ -1231,6 +1251,51 @@ setInterval(function(){
   else if(s!==lastSlot&&!ui.edit){lastSlot=s;ui.slot=null;render()}
   lastSlot=s;
 },15000);
+
+/* ---------- 타이머 (이 기기에서만, 새로고침해도 이어짐) ---------- */
+// end>0 = 흐르는 중(끝나는 시각), end=0 = 멈춤(left 남음). total = 막대 100% 기준
+var tmr=(function(){try{var t=JSON.parse(localStorage.getItem("famdash_timer")||"null");if(t&&t.total>0)return t}catch(e){}return {total:300000,left:300000,end:0}})();
+var tmrT=null,actx=null;
+function tmrLeft(){return tmr.end?Math.max(0,tmr.end-Date.now()):tmr.left}
+function tmrSave(){try{localStorage.setItem("famdash_timer",JSON.stringify(tmr))}catch(e){}}
+function mmss(ms){var s=Math.ceil(ms/1000);return pad(Math.floor(s/60))+":"+pad(s%60)}
+function tmrLabel(){var l=tmrLeft();return tmr.end?"⏰ "+mmss(l):l>0&&l<tmr.total?"⏸ "+mmss(l):"⏰ 타이머"}
+function tmrPaint(){
+  var l=tmrLeft(),b=document.getElementById("tmrBtn");if(b){b.textContent=tmrLabel();b.classList.toggle("on",!!tmr.end)}
+  var g=modal.querySelector("#tmrBig");if(g){g.textContent=mmss(l);g.classList.toggle("end",!!tmr.end&&l<=10000)}
+  var r=modal.querySelector("#tmrBar");if(r)r.style.width=(l/tmr.total*100)+"%";
+  if(tmr.end&&l<=0)tmrDone();
+}
+function tmrRun(on){
+  if(on)tmr.end=Date.now()+tmr.left;else{tmr.left=tmrLeft();tmr.end=0}
+  tmrSave();clearInterval(tmrT);tmrT=on?setInterval(tmrPaint,250):null;if(ui.timer)renderTimer();tmrPaint();
+}
+function tmrSet(ms){tmr.total=tmr.left=Math.max(60000,Math.min(ms,99*60000));tmr.end=0;tmrSave();clearInterval(tmrT);tmrT=null;if(ui.timer)renderTimer();tmrPaint()}
+function tmrAdd(n){
+  var l=tmrLeft()+n*60000;if(l<1000||l>99*60000)return;
+  tmr.total=Math.max(60000,tmr.total+n*60000,l);if(tmr.end)tmr.end=Date.now()+l;else tmr.left=l;
+  tmrSave();if(ui.timer)renderTimer();tmrPaint();
+}
+function tmrDone(){
+  clearInterval(tmrT);tmrT=null;tmr.end=0;tmr.left=tmr.total;tmrSave();
+  if(ui.timer)renderTimer();tmrPaint();
+  banner("⏰ 시간 다 됐어요!",mmss(tmr.total)+" 타이머 끝");
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,300])}catch(e){}
+  beep();
+}
+// 삐삐 소리 (소리 파일 없이). 태블릿은 터치해야 소리가 나서 ▶ 시작 때 오디오를 깨워 둠
+function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}return actx}
+function beep(){var a=audio();if(!a)return;for(var i=0;i<6;i++){var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.4;o.type="square";o.frequency.value=i%2?660:880;g.gain.setValueAtTime(.12,t);g.gain.setValueAtTime(0,t+.25);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3)}}
+function renderTimer(){
+  var l=tmrLeft(),run=!!tmr.end;
+  modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal tmrm">'+xBtn("evClose")+'<h3>⏰ 타이머</h3>'+
+    '<div class="tbig'+(run&&l<=10000?" end":"")+'" id="tmrBig" role="timer">'+mmss(l)+'</div>'+
+    '<div class="tbar"><i id="tmrBar" style="width:'+(l/tmr.total*100)+'%"></i></div>'+
+    '<div class="chips tpre">'+[1,3,5,10,15,20,30].map(function(n){return '<button class="chipb'+(!run&&l===tmr.total&&tmr.total===n*60000?" on":"")+'" data-a="tmrSet" data-v="'+n+'">'+n+'분</button>'}).join("")+'</div>'+
+    '<div class="row"><button class="btn" data-a="tmrAdd" data-v="-1">− 1분</button><button class="btn" data-a="tmrAdd" data-v="1">＋ 1분</button></div>'+
+    '<div class="row"><button class="btn" data-a="tmrReset">↺ 처음으로</button><button class="btn pri" data-a="tmrGo">'+(run?"⏸ 멈춤":"▶ 시작")+'</button></div></div></div>';
+}
+if(tmr.end)tmrT=setInterval(tmrPaint,250);   // 새로고침 전에 흐르던 타이머 이어서
 
 /* ---------- boot ---------- */
 var DEFAULT_CFG={"members": [{"id": "dad", "name": "아빠", "emoji": "👨", "color": "#3CBCFC", "adult": true}, {"id": "mom", "name": "엄마", "emoji": "👩", "color": "#F878F8", "adult": true}, {"id": "kid1", "name": "도은", "emoji": "🧒", "color": "#00A800"}, {"id": "kid2", "name": "도영", "emoji": "👶", "color": "#F8B800"}], "tasks": [{"id": "kid1am1", "m": "kid1", "s": "am", "t": "이불 정리", "i": "🛏️"}, {"id": "kid1am2", "m": "kid1", "s": "am", "t": "세수하기", "i": "🧼"}, {"id": "kid1am3", "m": "kid1", "s": "am", "t": "이 닦기", "i": "🪥"}, {"id": "kid1am4", "m": "kid1", "s": "am", "t": "책 1권 읽기", "i": "📖"}, {"id": "kid1am5", "m": "kid1", "s": "am", "t": "옷 혼자 입기", "i": "👕"}, {"id": "kid1pm1", "m": "kid1", "s": "pm", "t": "저녁밥 먹기", "i": "🍚"}, {"id": "kid1pm2", "m": "kid1", "s": "pm", "t": "샤워하기", "i": "🛁"}, {"id": "kid1pm3", "m": "kid1", "s": "pm", "t": "책 1권 읽기", "i": "📖"}, {"id": "kid1pm4", "m": "kid1", "s": "pm", "t": "일기쓰기", "i": "✏️"}, {"id": "kid1pm5", "m": "kid1", "s": "pm", "t": "양치하기", "i": "🪥"}, {"id": "kid2am1", "m": "kid2", "s": "am", "t": "이불 정리", "i": "🛏️"}, {"id": "kid2am2", "m": "kid2", "s": "am", "t": "세수하기", "i": "🧼"}, {"id": "kid2am3", "m": "kid2", "s": "am", "t": "이 닦기", "i": "🪥"}, {"id": "kid2am4", "m": "kid2", "s": "am", "t": "책 1권 읽기", "i": "📖"}, {"id": "kid2am5", "m": "kid2", "s": "am", "t": "옷 혼자 입기", "i": "👕"}, {"id": "kid2pm1", "m": "kid2", "s": "pm", "t": "저녁밥 먹기", "i": "🍚"}, {"id": "kid2pm2", "m": "kid2", "s": "pm", "t": "샤워하기", "i": "🛁"}, {"id": "kid2pm3", "m": "kid2", "s": "pm", "t": "책 1권 읽기", "i": "📖"}, {"id": "kid2pm4", "m": "kid2", "s": "pm", "t": "일기쓰기", "i": "✏️"}, {"id": "kid2pm5", "m": "kid2", "s": "pm", "t": "양치하기", "i": "🪥"}]};
