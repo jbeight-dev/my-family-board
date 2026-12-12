@@ -48,7 +48,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .top,.col,.modal,.calm,.cald,.chatv,.sitem,.ddm{background:var(--paper);border:var(--b);box-shadow:var(--psh)}
 .tool,.btn,.chipb,.addBtn,.ddi,.plus,.slot,.kidtab{font-family:var(--px);font-weight:700;border:2px solid var(--ink);background:#FFF;color:var(--ink);box-shadow:2px 2px 0 var(--ink);transition:transform .08s}
 .tool:active,.btn:active,.chipb:active,.addBtn:active,.ddi:active,.plus:active,.card:active,.sitem:active{transform:translate(2px,2px);box-shadow:none}
-.btn.pri,.chipb.on,.tool.on,.ddi.on{background:var(--yel);color:var(--ink)}
+.btn.pri,.chipb.pri,.chipb.on,.tool.on,.ddi.on{background:var(--yel);color:var(--ink)}
 :focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
 
 /* ---------- 화면 틀: 상단 바 / 아이 칸 / 하단 띠 ---------- */
@@ -232,6 +232,11 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .cboard canvas,.cboard svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cboard canvas{touch-action:none;cursor:crosshair}
 .cboard svg{pointer-events:none}
+/* 따라쓰기: 칸 아래에 흐린 글자 + 점선 십자 (칠한 것이 위에 보임) */
+.cboard .guide path{stroke:#F0A8A8;stroke-width:1;stroke-dasharray:4 4}
+.cboard .guide text{font-family:var(--sans);font-weight:500;font-size:150px;fill:#E2E2E2;text-anchor:middle;dominant-baseline:central}
+.lgrid{display:grid;grid-template-columns:repeat(4,52px);gap:8px}
+.pll .chipb.lt{min-height:52px;padding:0;font-size:24px;white-space:nowrap}
 .cboard path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ctools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .sw{width:48px;height:48px;border:2px solid var(--ink)}
@@ -915,6 +920,9 @@ var COLOR_PICS=[
   ["butterfly","🦋 나비","M96 60Q100 50 104 60V150Q100 160 96 150ZM98 56Q90 30 78 28M102 56Q110 30 122 28M96 75C60 20 15 40 30 90C40 110 80 105 96 95ZM104 75C140 20 185 40 170 90C160 110 120 105 104 95ZM96 105C60 105 35 140 55 160C75 175 92 145 96 125ZM104 105C140 105 165 140 145 160C125 175 108 145 104 125Z"+circ(57,66,10)+circ(143,66,10)+circ(66,142,6)+circ(134,142,6)],
   ["car","🚗 자동차","M20 140V110Q20 100 30 100H55L75 70H135L155 100H175Q185 100 185 110V140ZM65 100L80 78H103V100ZM111 100V78H130L146 100ZM172 110H184V122H172ZM5 165H195"+circ(60,145,18)+circ(145,145,18)+circ(60,145,6)+circ(145,145,6)],
   ["paper","📄 빈 종이",""]];
+// 한글 따라쓰기: [저장 id, 버튼 글자, "", 따라 쓸 글자]. 흐린 글자 위에 손가락으로 따라 씀 (색칠하기와 같은 판·저장)
+// 글자를 더하려면 문자열 끝에 붙이기 (중간에 끼우면 저장 id가 밀림)
+"가나다라마바사아자차카타파하".split("").forEach(function(c,i){COLOR_PICS.push(["write"+i,c,"",c])});
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
 var BRUSH=[12,28,56];   // 붓 굵기 (캔버스 800 기준)
 var cv=null,cx=null,drawing={},colorDirty=false,colorT=null,colorShown=null;
@@ -922,11 +930,14 @@ function renderColor(){
   if(cv)colorSave();   // 다시 그리기 전에 칠한 것 저장
   var u=ui.color,p=COLOR_PICS[u.p];
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll">'+
-    COLOR_PICS.map(function(q,j){return '<button class="chipb'+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'">'+q[1]+'</button>'}).join("")+'</div>'+
-    '<div class="cbox"><div class="cboard"><canvas width="800" height="800" aria-label="색칠 판"></canvas><svg viewBox="0 0 200 200" aria-hidden="true"><path d="'+p[2]+'"/></svg></div>'+
+    COLOR_PICS.map(function(q,j){
+      var head=!j?'<div class="plg">🖍 색칠</div>':q[3]&&!COLOR_PICS[j-1][3]?'<div class="plg">✏️ 따라쓰기</div><div class="lgrid">':'';
+      return head+'<button class="chipb'+(q[3]?" lt":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'}).join("")+'</div></div>'+
+    '<div class="cbox"><div class="cboard">'+(p[3]?'<svg class="guide" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 0V200M0 100H200"/><text x="100" y="100">'+p[3]+'</text></svg>':'')+'<canvas width="800" height="800" aria-label="'+(p[3]?p[3]+' 따라쓰기 판':'색칠 판')+'"></canvas><svg viewBox="0 0 200 200" aria-hidden="true"><path d="'+p[2]+'"/></svg></div>'+
     '<div class="ctools">'+PAINT.map(function(c){return '<button class="sw" data-a="colorPick" data-v="'+c+'" style="background:'+c+'" aria-label="색 '+c+'"></button>'}).join("")+'</div>'+
     '<div class="ctools">'+BRUSH.map(function(w,j){return '<button class="sz" data-a="colorSize" data-v="'+w+'" aria-label="붓 굵기 '+(j+1)+'"><i style="width:'+(w/3+4)+'px;height:'+(w/3+4)+'px"></i></button>'}).join("")+
-    '<button class="chipb" data-a="colorErase">'+ic("eraser")+' 지우개</button><button class="chipb" data-a="colorClear">🧽 처음부터</button></div></div></div></div></div>';
+    '<button class="chipb" data-a="colorErase">'+ic("eraser")+' 지우개</button><button class="chipb" data-a="colorClear">🧽 처음부터</button>'+
+    (p[3]&&COLOR_PICS[u.p+1]?'<button class="chipb pri" data-a="colorPic" data-v="'+(u.p+1)+'">다음 글자 ▶</button>':'')+'</div></div></div></div></div>';
   cv=modal.querySelector(".cboard canvas");cx=cv.getContext("2d");colorShown=null;drawing={};colorPaint();colorTools();
   function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*800/r.height]}
   function seg(a,b){
