@@ -106,6 +106,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .tool.k2{background:var(--grn);color:#FFF}
 .tool.k3{background:var(--blu);color:#FFF}
 .tool.k4{background:var(--pur);color:#FFF;min-width:132px;justify-content:center;font-variant-numeric:tabular-nums}
+.tool.k5{background:#F8B800;color:var(--ink)}
 .tool.k4.on{background:var(--yel);color:var(--ink)}
 /* 타이머 창 */
 .modal.tmrm{width:min(520px,100%)}
@@ -468,6 +469,7 @@ function render(){
       '<button class="tool k1" data-a="play">📺 영상</button><button class="tool k2" data-a="color">🎨 색칠</button>'+
       '<button class="tool k4'+(tmr.end?" on":"")+'" data-a="timer" id="tmrBtn">'+tmrLabel()+'</button>'+
       dropMenu("abc","🔤 영어",MORE_LINKS.map(function(l){return '<a class="ddi" role="menuitem" data-a="menuLink" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>'}).join(""),false,"k3")+
+      '<a class="tool k5" href="https://www.xn--hc0b31egs0aeja412a.kr/" target="_blank" rel="noopener">🏫 유치원</a>'+
       dropMenu("set",ic("settings")+(ui.edit?" 편집 중":""),
         '<button class="ddi'+(ui.edit?" on":"")+'" role="menuitemcheckbox" aria-checked="'+ui.edit+'" data-a="edit"><span>'+ic("pencil")+' 편집 모드</span><b>'+(ui.edit?"켜짐":"꺼짐")+'</b></button>'+
         '<button class="ddi" role="menuitem" data-a="evNew"><span>📅 새 일정</span></button>'+
