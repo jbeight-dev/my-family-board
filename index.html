@@ -93,6 +93,8 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .wx .dust{font-size:14px;color:var(--muted)}
 .wx.na{font-size:14px;color:var(--muted)}
 .rainx{font-family:var(--px);font-weight:700;font-size:16px;padding:6px 10px;border:2px solid var(--ink);background:var(--blu);color:#FFF;white-space:nowrap}
+.maskx{font-family:var(--px);font-weight:700;font-size:16px;padding:6px 10px;border:2px solid var(--ink);background:#F28C28;color:#FFF;white-space:nowrap}
+.maskx.lv3{background:var(--red)}
 .slots{display:flex;flex:none}
 .slot{min-height:48px;padding:0 14px;font-size:17px;box-shadow:none;background:#D9D2C0;color:#5A5040}
 .slot+.slot{border-left:0}
@@ -235,7 +237,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .pll .chipb{min-height:48px;padding:10px 14px;white-space:nowrap}
 .plg{flex-basis:100%;font-family:var(--px);font-size:14px;font-weight:700;color:var(--muted);margin-top:6px}
 .plg:first-child{margin-top:0}
-@media (max-width:640px){.pl{grid-template-columns:1fr}.pll{flex-direction:row;flex-wrap:wrap}}
+@media (max-width:640px){.pl{grid-template-columns:1fr}.pll{flex-direction:row;flex-wrap:wrap}.pll .ctab{width:100%;flex-direction:row;flex-wrap:wrap}}
 /* 색칠하기 */
 .cbox{display:flex;flex-direction:column;gap:12px;align-items:center;min-width:0}
 .cboard{position:relative;width:min(100%,62vh);aspect-ratio:1;background:#FFF;border:var(--b);overflow:hidden;touch-action:none}
@@ -246,6 +248,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .cboard .guide path{stroke:#F0A8A8;stroke-width:1;stroke-dasharray:4 4}
 .cboard .guide text{font-family:var(--sans);font-weight:500;font-size:150px;fill:#E2E2E2;text-anchor:middle;dominant-baseline:central}
 .modal.colorm .pll{max-height:calc(100vh - 150px);overflow-y:auto;padding:2px 4px 4px 2px}
+.ctab{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:2px dashed var(--muted)}
 .lgrid{display:grid;grid-template-columns:repeat(5,46px);gap:6px}
 .pll .chipb.lt{min-height:46px;padding:0;font-size:22px;white-space:nowrap}
 .cboard path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -526,10 +529,11 @@ function paintStrip(){var s=document.getElementById("strip");if(s)s.innerHTML=st
 function wxPill(k,label){
   var d=weather&&Array.isArray(weather.days)?weather.days.find(function(x){return x&&x.d===k}):null;
   if(!d)return '<div class="wx na">'+(weather?"날씨 준비 중":"날씨 불러오는 중…")+'</div>';
-  var rain=d.pop!==""&&+d.pop>=RAIN_POP;
+  var rain=d.pop!==""&&+d.pop>=RAIN_POP,mask=d.dust==="나쁨"||d.dust==="매우나쁨";
   return '<div class="wx" title="'+esc(label+" "+(d.sky||"")+(d.pop!==""?" · 비 올 확률 "+d.pop+"%":"")+(d.dust?" · 미세먼지 "+d.dust:""))+'"><span class="wl">'+label+'</span><span class="ic">'+esc(d.icon||"🌤️")+'</span>'+
-    '<span class="tp"><span class="hi">'+esc(d.hi)+'°</span> <span class="lo">'+esc(d.lo)+'°</span></span>'+(d.dust?'<span class="dust">'+(DUST_LIGHT[d.dust]||"")+' 먼지</span>':'')+'</div>'+
-    (rain?'<span class="rainx">☔ 우산!</span>':'');
+    '<span class="tp"><span class="hi">'+esc(d.hi)+'°</span> <span class="lo">'+esc(d.lo)+'°</span></span>'+(d.dust&&!mask?'<span class="dust">'+(DUST_LIGHT[d.dust]||"")+' 먼지 '+esc(d.dust)+'</span>':'')+'</div>'+
+    (rain?'<span class="rainx">☔ 우산!</span>':'')+
+    (mask?'<span class="maskx'+(d.dust==="매우나쁨"?" lv3":"")+'">😷 마스크!</span>':'');
 }
 function evRow(e){
   var who=(Array.isArray(e.who)?e.who:[]).map(memberById).filter(Boolean).map(function(m){return '<span style="background:'+soft(m.color)+';border-color:'+esc(m.color)+'">'+esc(m.emoji)+'</span>'}).join("")||'<span>👨‍👩‍👧‍👦</span>';
@@ -706,8 +710,8 @@ modal.addEventListener("click",function(e){
     if(a==="colorErase"){ui.color.er=!ui.color.er;colorTools();return}
     if(a==="colorClear"){
       // 실수로 지우지 않게 두 번 눌러야 함
-      if(el.dataset.sure!=="1"){el.dataset.sure="1";el.textContent="한 번 더 누르면 지워요";setTimeout(function(){if(el.isConnected){el.dataset.sure="";el.textContent="🧽 처음부터"}},3000);return}
-      el.dataset.sure="";el.textContent="🧽 처음부터";colorClear();return;
+      if(el.dataset.sure!=="1"){el.dataset.sure="1";el.textContent="한 번 더 누르면 지워요";setTimeout(function(){if(el.isConnected){el.dataset.sure="";el.textContent="🗑️ 모두 지우기"}},3000);return}
+      el.dataset.sure="";el.textContent="🗑️ 모두 지우기";colorClear();return;
     }
     return;
   }
@@ -954,15 +958,19 @@ var cv=null,cx=null,drawing={},colorDirty=false,colorT=null,colorShown=null;
 function renderColor(){
   if(cv)colorSave();   // 다시 그리기 전에 칠한 것 저장
   var u=ui.color,p=COLOR_PICS[u.p];
-  modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll">'+
-    COLOR_PICS.map(function(q,j){
-      // 묶음이 바뀌는 자리에 머리글 (글자 묶음은 바둑판 칸으로)
-      var pq=j?COLOR_PICS[j-1]:null,g=q[4]||"🖍 색칠",head=pq&&(pq[4]||"🖍 색칠")===g?'':(pq&&pq[3]?'</div>':'')+'<div class="plg">'+g+'</div>'+(q[3]?'<div class="lgrid">':'');
-      return head+'<button class="chipb'+(q[3]?" lt":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'}).join("")+'</div></div>'+
+  // 묶음(색칠/한글/ABC) 탭을 먼저 고르면 그 묶음 그림·글자만 아래에 (탭 = 그 묶음 첫 그림으로)
+  var grp=function(q){return q[4]||"🖍 색칠"},g=grp(p);
+  modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll"><div class="ctab">'+
+    COLOR_PICS.map(function(q,j){var qg=grp(q);if(j&&grp(COLOR_PICS[j-1])===qg)return '';
+      return '<button class="chipb'+(qg===g?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(qg===g)+'">'+qg+'</button>'}).join("")+'</div>'+
+    (p[3]?'<div class="lgrid">':'')+
+    COLOR_PICS.map(function(q,j){if(grp(q)!==g)return '';
+      return '<button class="chipb'+(q[3]?" lt":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'}).join("")+
+    (p[3]?'</div>':'')+'</div>'+
     '<div class="cbox"><div class="cboard">'+(p[3]?'<svg class="guide" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 0V200M0 100H200"/><text x="100" y="100">'+p[3]+'</text></svg>':'')+'<canvas width="800" height="800" aria-label="'+(p[3]?p[3]+' 따라쓰기 판':'색칠 판')+'"></canvas><svg viewBox="0 0 200 200" aria-hidden="true"><path d="'+p[2]+'"/></svg></div>'+
     '<div class="ctools">'+PAINT.map(function(c){return '<button class="sw" data-a="colorPick" data-v="'+c+'" style="background:'+c+'" aria-label="색 '+c+'"></button>'}).join("")+'</div>'+
     '<div class="ctools">'+BRUSH.map(function(w,j){return '<button class="sz" data-a="colorSize" data-v="'+w+'" aria-label="붓 굵기 '+(j+1)+'"><i style="width:'+(w/3+4)+'px;height:'+(w/3+4)+'px"></i></button>'}).join("")+
-    '<button class="chipb" data-a="colorErase">'+ic("eraser")+' 지우개</button><button class="chipb" data-a="colorClear">🧽 처음부터</button>'+
+    '<button class="chipb" data-a="colorErase">'+ic("eraser")+' 지우개</button><button class="chipb" data-a="colorClear">🗑️ 모두 지우기</button>'+
     (p[3]&&COLOR_PICS[u.p+1]?'<button class="chipb pri" data-a="colorPic" data-v="'+(u.p+1)+'">다음 글자 ▶</button>':'')+'</div></div></div></div></div>';
   cv=modal.querySelector(".cboard canvas");cx=cv.getContext("2d");colorShown=null;drawing={};colorPaint();colorTools();
   function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*800/r.height]}
@@ -1199,7 +1207,7 @@ function loadWeather(){
     var f=res[0].daily,aq=res[1]&&res[1].hourly,days=[];
     for(var i=0;i<f.time.length;i++){
       var k=f.time[i],code=f.weather_code[i],w=wmo(code),dust="";
-      if(aq){var a10=[],a25=[];aq.time.forEach(function(t,j){if(t.slice(0,10)===k){if(aq.pm10[j]!=null)a10.push(aq.pm10[j]);if(aq.pm2_5[j]!=null)a25.push(aq.pm2_5[j])}});
+      if(aq){var a10=[],a25=[];aq.time.forEach(function(t,j){var h=+t.slice(11,13);if(t.slice(0,10)===k&&h>=7&&h<=19){if(aq.pm10[j]!=null)a10.push(aq.pm10[j]);if(aq.pm2_5[j]!=null)a25.push(aq.pm2_5[j])}});
         var avg=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null};dust=grade(avg(a10),avg(a25))}
       var d={d:k,icon:w[1],sky:w[2]+((f.wind_speed_10m_max[i]||0)>=30?" · 바람 강함":""),hi:Math.round(f.temperature_2m_max[i]),lo:Math.round(f.temperature_2m_min[i]),pop:f.precipitation_probability_max[i]==null?"":f.precipitation_probability_max[i]};
       if(dust)d.dust=dust;
