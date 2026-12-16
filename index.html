@@ -211,6 +211,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .ev .ws{display:flex;font-size:16px;gap:3px;flex:none}
 .ev .ws span{width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--ink)}
 .ev.sel{background:#FFE0DC}
+.chipb.evedit{min-height:0;padding:6px 10px;font-size:14px;box-shadow:none}
 .evdel{background:var(--red);color:#FFF;border:2px solid var(--ink);padding:6px 10px;font-size:14px;font-weight:700;font-family:var(--px)}
 .noev{color:var(--muted);font-size:15px;padding:4px}
 
@@ -541,7 +542,7 @@ function evRow(e){
   var who=(Array.isArray(e.who)?e.who:[]).map(memberById).filter(Boolean).map(function(m){return '<span style="background:'+soft(m.color)+';border-color:'+esc(m.color)+'">'+esc(m.emoji)+'</span>'}).join("")||'<span>👨‍👩‍👧‍👦</span>';
   var sel=ui.evSel===e.id;
   return '<div class="ev'+(sel?" sel":"")+'" data-a="evTap" data-id="'+esc(e.id)+'" role="button"><span class="tm'+(e.time?"":" all")+'">'+(e.time?esc(e.time):"종일")+'</span><span class="ws">'+who+'</span><span class="et">'+esc(e.t)+'</span>'+
-    (sel?'<button class="evdel" data-a="evDel" data-id="'+esc(e.id)+'">삭제</button>':'')+'</div>';
+    (sel?'<button class="chipb evedit" data-a="evEdit" data-id="'+esc(e.id)+'">수정</button><button class="evdel" data-a="evDel" data-id="'+esc(e.id)+'">삭제</button>':'')+'</div>';
 }
 // 이름표 배경색을 아이 색과 다르게 할 때 (도은: 노란색)
 var NAME_BG={kid1:"#FFD23F"};
@@ -670,7 +671,7 @@ function renderModal(){
   var dchips=[[tk,"오늘"],[addDays(tk,1),"내일"],[addDays(tk,2),"모레"]];
   var custom=dchips.every(function(c){return c[0]!==e.d});
   var h='<div class="modalBg" data-a="evClose"><div class="modal" data-stop>'+xBtn("evClose")+''+
-    '<h3>새 일정</h3>'+
+    '<h3>'+(e.id?"일정 수정":"새 일정")+'</h3>'+
     '<div><div class="fl">무엇을</div><input id="evT" class="inp" placeholder="예: 도은 피아노 학원, 할머니댁 방문" maxlength="30" value="'+esc(e.t)+'"></div>'+
     '<div><div class="fl">언제</div><div class="chips">'+dchips.map(function(c){return '<button class="chipb'+(e.d===c[0]?" on":"")+'" data-a="evD" data-v="'+c[0]+'">'+c[1]+'</button>'}).join("")+
       '<input type="date" id="evDate" class="inp'+(custom?" on":"")+'" value="'+esc(e.d)+'"></div></div>'+
@@ -782,9 +783,9 @@ modal.addEventListener("click",function(e){
     var t=(ui.ev.t||"").trim();if(!t){toast("일정 내용을 입력해 주세요");return}
     var time=ui.ev.ap?to24(ui.ev.ap,ui.ev.hh,ui.ev.mm):"";
     if(time===null){toast(/^\d{1,2}$/.test(String(ui.ev.hh).trim())&&+ui.ev.hh>=1&&+ui.ev.hh<=12?"분은 0~59 숫자로 써 주세요":"몇 시인지 1~12 숫자로 써 주세요");var hf=modal.querySelector("#evHH");if(hf)hf.focus();return}
-    var id=uid("e"),doc={d:ui.ev.d,time:time,t:t,who:ui.ev.who.slice()};
-    events.push(Object.assign({id:id},doc));ui.ev=null;renderModal();render();
-    banner("일정 추가했어요 📅",t);
+    var id=ui.ev.id||uid("e"),doc={d:ui.ev.d,time:time,t:t,who:ui.ev.who.slice()};
+    events=events.filter(function(x){return x.id!==id}).concat([Object.assign({id:id},doc)]);
+    banner(ui.ev.id?"일정 고쳤어요 📅":"일정 추가했어요 📅",t);ui.ev=null;renderModal();render();
     if(db){db.collection("events").doc(id).set(doc).catch(function(err){writeFail(err)})}
     return;
   }
@@ -1079,6 +1080,9 @@ root.addEventListener("click",function(e){
   if(a==="calToday"){openCal(todayKey());return}
   if(a==="calClose"){ui.cal=null;ui.evSel=null;render();return}
   if(a==="evTap"){ui.evSel=ui.evSel===id?null:id;render();return}
+  if(a==="evEdit"){e.stopPropagation();var ex=events.find(function(x){return x.id===id});if(!ex)return;ui.evSel=null;
+    var H=ex.time?+ex.time.slice(0,2):0;
+    ui.ev={id:id,t:ex.t,d:ex.d,ap:ex.time?(H>=12?"pm":"am"):"",hh:ex.time?String(H%12||12):"",mm:ex.time?ex.time.slice(3):"",who:(Array.isArray(ex.who)?ex.who:[]).slice()};render();renderModal();return}
   if(a==="evDel"){e.stopPropagation();events=events.filter(function(x){return x.id!==id});ui.evSel=null;render();if(db)db.collection("events").doc(id).delete().catch(writeFail);toast("일정을 삭제했어요");return}
   if(a==="toggle"){
     var tk=todayKey(),nv=!isDone(tk,id);
