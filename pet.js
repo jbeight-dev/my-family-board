@@ -67,3 +67,36 @@ export function toggleTask(F, fs, date, childId, taskId, on) {
     return { before, after };
   });
 }
+
+// 칭찬 점수(받아쓰기 100점 등): bonus/{id} 기록 + pets/{childId}를 한 트랜잭션으로. 기록을 지우면 준 XP도 회수
+// rec = { d: "YYYY-MM-DD", c: childId, t: 내용, xp: BONUS_XP 중 하나 }. xp 0이면 달력 기록만
+export const BONUS_XP = [0, 10, 20, 30, 50];
+function bonusPet(before, on, xp, id, c, now) {
+  const b = before || { childId: c, petId: "dragon", petName: "", totalXp: 0, highestUnlockedStage: 0, createdAt: now };
+  return { ...b, ...applyXp(b, on, xp), xpSeq: (b.xpSeq || 0) + 1, lastXp: { b: id }, updatedAt: now };
+}
+export function giveBonus(F, fs, id, rec) {
+  const br = F.doc(fs, "bonus/" + id), pr = F.doc(fs, "pets/" + rec.c);
+  return F.runTransaction(fs, async (tx) => {
+    const p = await tx.get(pr), now = Date.now();
+    tx.set(br, { d: rec.d, c: rec.c, t: rec.t, xp: rec.xp, at: now });
+    if (!rec.xp) return null;
+    const after = bonusPet(p.exists() ? p.data() : null, true, rec.xp, id, rec.c, now);
+    tx.set(pr, after);
+    return { after };
+  });
+}
+export function removeBonus(F, fs, id) {
+  const br = F.doc(fs, "bonus/" + id);
+  return F.runTransaction(fs, async (tx) => {
+    const b = await tx.get(br);
+    if (!b.exists()) return null;
+    const r = b.data();
+    if (!r.xp) { tx.delete(br); return null; }
+    const pr = F.doc(fs, "pets/" + r.c), p = await tx.get(pr), now = Date.now();
+    const after = bonusPet(p.exists() ? p.data() : null, false, r.xp, id, r.c, now);
+    tx.delete(br);
+    tx.set(pr, after);
+    return { after };
+  });
+}

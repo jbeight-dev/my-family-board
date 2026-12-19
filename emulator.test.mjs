@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { initializeApp } from "firebase/app";
 import { getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, runTransaction, writeBatch } from "firebase/firestore";
-import { toggleTask, hatch } from "./pet.js";
+import { toggleTask, hatch, giveBonus, removeBonus } from "./pet.js";
 
 // 실제 규칙 파일을 쓰되, 가족 이메일 목록만 테스트 계정으로 바꿈
 const rules = readFileSync(new URL("./firestore.rules", import.meta.url), "utf8")
@@ -146,6 +146,42 @@ await t("10. 기존 컬렉션 쓰기(부모 체크·설정·일정·메모) 유�
   await assertSucceeds(setDoc(doc(pc, "config/main"), { members: [], tasks: [] }));
   await assertSucceeds(setDoc(doc(pc, "events/e1"), { d: D, t: "x" }));
   await assertSucceeds(setDoc(doc(pc, "memos/m1"), { text: "hi", at: 1 }));
+});
+await t("12. 칭찬 점수: 기록 + XP, 지우면 회수", async () => {
+  const x0 = (await pet(pc, "kid2")).totalXp || 0, s0 = (await pet(pc, "kid2")).xpSeq || 0;
+  await giveBonus(F, pc, "b1", { d: D, c: "kid2", t: "받아쓰기 100점", xp: 20 });
+  let p = await pet(tablet, "kid2");
+  assert.equal(p.totalXp, x0 + 20); assert.equal(p.xpSeq, s0 + 1); assert.deepEqual(p.lastXp, { b: "b1" });
+  assert.equal((await getDoc(doc(pc, "bonus/b1"))).data().t, "받아쓰기 100점");
+  await giveBonus(F, pc, "b0", { d: D, c: "kid2", t: "생일", xp: 0 });             // 기록만
+  assert.equal((await pet(pc, "kid2")).totalXp, x0 + 20);
+  await removeBonus(F, pc, "b1");
+  assert.equal((await pet(pc, "kid2")).totalXp, x0);
+  assert.equal((await getDoc(doc(pc, "bonus/b1"))).exists(), false);
+  assert.equal(await removeBonus(F, pc, "b1"), null);                                // 중복 삭제
+  assert.equal((await pet(pc, "kid2")).totalXp, x0);
+  await removeBonus(F, pc, "b0");
+  assert.equal((await getDoc(doc(pc, "bonus/b0"))).exists(), false);
+});
+await t("13. 칭찬 점수 부정 쓰기 차단", async () => {
+  const p = await pet(pc, "kid2");
+  // 기록 없이 XP만 +20
+  await assertFails(setDoc(doc(pc, "pets/kid2"), { ...p, totalXp: p.totalXp + 20, xpSeq: p.xpSeq + 1, lastXp: { b: "nope" } }));
+  // 기록만 만들고 XP는 안 줌 / 허용 안 된 점수 / 내용 없음
+  await assertFails(setDoc(doc(pc, "bonus/x1"), { d: D, c: "kid2", t: "x", xp: 20, at: 1 }));
+  await assertFails(giveBonus(F, pc, "x2", { d: D, c: "kid2", t: "x", xp: 15 }));
+  await assertFails(giveBonus(F, pc, "x3", { d: D, c: "kid2", t: "", xp: 10 }));
+  // 기록과 다른 점수를 펫에 반영
+  const b = writeBatch(pc);
+  b.set(doc(pc, "bonus/x4"), { d: D, c: "kid2", t: "x", xp: 10, at: 1 });
+  b.set(doc(pc, "pets/kid2"), { ...p, totalXp: p.totalXp + 50, xpSeq: p.xpSeq + 1, lastXp: { b: "x4" } });
+  await assertFails(b.commit());
+  // 점수 고치기 금지, XP 회수 없이 기록만 삭제 금지
+  await giveBonus(F, pc, "x5", { d: D, c: "kid2", t: "x", xp: 10 });
+  await assertFails(setDoc(doc(pc, "bonus/x5"), { xp: 50 }, { merge: true }));
+  const b2 = writeBatch(pc); b2.delete(doc(pc, "bonus/x5")); await assertFails(b2.commit());
+  await removeBonus(F, pc, "x5");
+  assert.equal((await pet(pc, "kid2")).totalXp, p.totalXp);
 });
 await t("8. 서버 연결 불가 → 트랜잭션 unavailable 실패(화면은 되돌리고 오류 토스트)", async () => {
   // disableNetwork()는 트랜잭션 RPC를 막지 못해 닫힌 포트로 실제 연결 실패를 재현
