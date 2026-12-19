@@ -254,6 +254,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .cboard .guide path{stroke:#F0A8A8;stroke-width:1;stroke-dasharray:4 4}
 /* 영어 공책 4줄: 파란 줄, 가운데 점선, 빨간 기준선 */
 .cboard .guide .nb{stroke:#9EC5E8;stroke-dasharray:none}.cboard .guide .nb.d{stroke-dasharray:4 4}.cboard .guide .nb.r{stroke:#F0A8A8}
+.cboard .guide .nbx{fill:#D6D6D6;text-anchor:start;dominant-baseline:alphabetic}
 .cboard .guide text{font-family:var(--sans);font-weight:500;font-size:150px;fill:#E2E2E2;text-anchor:middle;dominant-baseline:central}
 .modal.colorm .pll{max-height:calc(100vh - 150px);overflow-y:auto;padding:2px 4px 4px 2px}
 .ctab{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:2px dashed var(--muted)}
@@ -1006,12 +1007,12 @@ var COLOR_PICS=[
   ["car","🚗 자동차","M20 140V110Q20 100 30 100H55L75 70H135L155 100H175Q185 100 185 110V140ZM65 100L80 78H103V100ZM111 100V78H130L146 100ZM172 110H184V122H172ZM5 165H195"+circ(60,145,18)+circ(145,145,18)+circ(60,145,6)+circ(145,145,6)],
   ["deer","🦌 사슴","M70 80Q100 65 130 80Q140 120 112 160Q100 170 88 160Q60 120 70 80ZM70 86Q40 74 34 90Q50 106 72 100M130 86Q160 74 166 90Q150 106 128 100M84 74Q76 45 60 30M78 54Q66 50 54 54M70 42Q76 30 72 18M116 74Q124 45 140 30M122 54Q134 50 146 54M130 42Q124 30 128 18M92 150Q100 142 108 150Q100 160 92 150ZM88 164Q80 182 68 195H132Q120 182 112 164M10 195H190"+circ(88,108,6)+circ(112,108,6)+circ(100,88,4)],
   ["rabbit","🐰 토끼","M80 70C62 32 68 12 82 14C95 16 97 42 92 66M120 70C138 32 132 12 118 14C105 16 103 42 108 66M83 62C77 42 78 28 83 28C88 28 89 46 88 62M117 62C123 42 122 28 117 28C112 28 111 46 112 62M95 115H105L100 121ZM100 121Q94 130 88 126M100 121Q106 130 112 126M70 116H48M70 123L50 130M130 116H152M130 123L150 130M72 137C55 165 60 192 100 192C140 192 145 165 128 137M86 192Q80 178 92 172M114 192Q120 178 108 172"+circ(100,105,40)+circ(85,100,5)+circ(115,100,5)+circ(145,180,10)],
-  ["notebook","📒 영어 공책",""],
   ["paper","📄 빈 종이",""]];
 // 따라쓰기: [저장 id, 버튼 글자, "", 따라 쓸 글자, 묶음 이름]. 흐린 글자 위에 손가락으로 따라 씀 (색칠하기와 같은 판·저장)
 // 글자를 더하려면 문자열 끝에 붙이기 (중간에 끼우면 저장 id가 밀림)
 "가나다라마바사아자차카타파하".split("").forEach(function(c,i){COLOR_PICS.push(["write"+i,c,"",c,"✏️ 한글 따라쓰기"])});
 "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(c,i){COLOR_PICS.push(["abc"+i,c,"",c,"🔤 ABC 따라쓰기"])});
+COLOR_PICS.push(["notebook","📒 영어 공책","","","🔤 ABC 따라쓰기"]);   // 글자판 위에 따로 표시 (탭은 A부터)
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
 var BRUSH=[12,28,56];   // 붓 굵기 (캔버스 높이 800 기준)
 var CW=1200,CH=800;     // 도화지 3:2 가로형 (패드 가로 화면). 선 그림(200×200)은 가운데
@@ -1020,7 +1021,9 @@ function nbLines(y,g){return '<path class="nb" d="M0 '+y+'H300"/><path class="nb
 // 판 밑그림: ABC = 공책 줄 1묶음 + 흐린 대문자(윗줄~기준선), 한글 = 점선 십자 + 흐린 글자, 영어 공책 = 줄 3묶음
 function colorGuide(p){
   var abc=/^abc/.test(p[0]),svg=function(x){return '<svg class="guide" viewBox="0 0 300 200" aria-hidden="true">'+x+'</svg>'};
-  if(p[0]==="notebook")return svg(nbLines(16,16)+nbLines(80,16)+nbLines(144,16));
+  // 영어 공책: 줄 묶음마다 왼쪽에 흐린 대문자 A(윗줄~기준선)와 소문자 a(점선~기준선)로 쓰는 자리 표시
+  var aa=function(y){return '<text class="nbx" x="6" y="'+(y+32)+'" style="font-size:41px">A</text><text class="nbx" x="40" y="'+(y+32)+'" style="font-size:31px">a</text>'};
+  if(p[0]==="notebook")return svg([16,80,144].map(function(y){return nbLines(y,16)+aa(y)}).join(""));
   if(abc)return svg(nbLines(35,45)+'<text x="150" y="125" style="font-size:128px;dominant-baseline:alphabetic">'+p[3]+'</text>');
   return p[3]?svg('<path d="M150 0V200M0 100H300"/><text x="150" y="100">'+p[3]+'</text>'):'';
 }
@@ -1030,18 +1033,18 @@ function renderColor(){
   var u=ui.color,p=COLOR_PICS[u.p];
   // 묶음(색칠/한글/ABC) 탭을 먼저 고르면 그 묶음 그림·글자만 아래에 (탭 = 그 묶음 첫 그림으로)
   var grp=function(q){return q[4]||"🖍 색칠"},g=grp(p);
+  var picBtn=function(q,j){return '<button class="chipb'+(q[3]?" lt":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'};
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll"><div class="ctab">'+
     COLOR_PICS.map(function(q,j){var qg=grp(q);if(j&&grp(COLOR_PICS[j-1])===qg)return '';
       return '<button class="chipb'+(qg===g?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(qg===g)+'">'+qg+'</button>'}).join("")+'</div>'+
-    (p[3]?'<div class="lgrid">':'')+
-    COLOR_PICS.map(function(q,j){if(grp(q)!==g)return '';
-      return '<button class="chipb'+(q[3]?" lt":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'}).join("")+
-    (p[3]?'</div>':'')+'</div>'+
+    // 묶음 안 버튼: 그림·공책은 한 줄씩, 따라쓰기 글자는 아래 격자에
+    COLOR_PICS.map(function(q,j){return grp(q)===g&&!q[3]?picBtn(q,j):''}).join("")+
+    (COLOR_PICS.some(function(q){return grp(q)===g&&q[3]})?'<div class="lgrid">'+COLOR_PICS.map(function(q,j){return grp(q)===g&&q[3]?picBtn(q,j):''}).join("")+'</div>':'')+'</div>'+
     '<div class="cbox"><div class="cboard">'+colorGuide(p)+'<canvas width="'+CW+'" height="'+CH+'" aria-label="'+(p[3]?p[3]+' 따라쓰기 판':'색칠 판')+'"></canvas><svg viewBox="0 0 200 200" aria-hidden="true"><path d="'+p[2]+'"/></svg></div>'+
     '<div class="ctools">'+PAINT.map(function(c){return '<button class="sw" data-a="colorPick" data-v="'+c+'" style="background:'+c+'" aria-label="색 '+c+'"></button>'}).join("")+'</div>'+
     '<div class="ctools">'+BRUSH.map(function(w,j){return '<button class="sz" data-a="colorSize" data-v="'+w+'" aria-label="붓 굵기 '+(j+1)+'"><i style="width:'+(w/3+4)+'px;height:'+(w/3+4)+'px"></i></button>'}).join("")+
     '<button class="chipb" data-a="colorErase">'+ic("eraser")+' 지우개</button><button class="chipb" data-a="colorClear">🗑️ 모두 지우기</button>'+
-    (p[3]&&COLOR_PICS[u.p+1]?'<button class="chipb pri" data-a="colorPic" data-v="'+(u.p+1)+'">다음 글자 ▶</button>':'')+'</div></div></div></div></div>';
+    (p[3]&&(COLOR_PICS[u.p+1]||[])[3]?'<button class="chipb pri" data-a="colorPic" data-v="'+(u.p+1)+'">다음 글자 ▶</button>':'')+'</div></div></div></div></div>';
   cv=modal.querySelector(".cboard canvas");cx=cv.getContext("2d");colorShown=null;drawing={};colorPaint();colorTools();
   function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*CW/r.width,(e.clientY-r.top)*CH/r.height]}
   function seg(a,b){
