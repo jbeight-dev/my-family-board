@@ -55,7 +55,10 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .app{height:100%;display:flex;flex-direction:column;gap:14px;padding:16px 16px 58px}
 .top{display:flex;align-items:center;gap:12px 14px;padding:8px 12px;flex-wrap:wrap}
 /* 시계: 디지털·아날로그 모두 같은 칸, 크기는 em 기준 */
-.clockbox{font-size:15px;cursor:pointer;touch-action:manipulation;flex:none}
+.clockbox{font-size:15px;cursor:pointer;touch-action:manipulation;flex:none;display:flex;align-items:center;gap:12px}
+.cdate{font-family:var(--px);font-weight:700;line-height:1.25;white-space:nowrap;text-align:center}
+.cdate b{display:block;font-size:1.9em}
+@media (max-width:700px){.cdate{display:none}}
 .stage{height:5.2em;min-width:11em;padding:0 .7em;border:var(--b);position:relative;overflow:hidden;display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;align-items:center;column-gap:.6em;color:var(--tc);background:var(--bg)}
 .stage.swap{animation:clkin .4s steps(4)}
 @keyframes clkin{from{opacity:0}to{opacity:1}}
@@ -1328,7 +1331,8 @@ function clockInner(){
   }else{
     h+='<span class="ico" title="'+THEMES[th].name+'">'+clockIcon(th)+'</span><span class="tm" aria-label="'+readKo(t.h,t.mi)+'">'+tm.slice(0,2)+'<span class="colon">:</span>'+tm.slice(3)+'</span><span class="gr">'+THEMES[th].msg+'</span>';
   }
-  return h+'</div>';
+  // 오늘 날짜 (패드·데스크톱만, 폰에선 CSS로 숨김)
+  return h+'</div><div class="cdate">'+t.mo+'월<b>'+t.d+'일</b>'+DAYS[t.dow]+'요일</div>';
 }
 function clockAria(){return "시계 화면 바꾸기 (지금 "+(clockMode==="analog"?"아날로그":"디지털")+")"}
 // 분·날짜·모드가 바뀔 때만 시계 칸만 다시 그림 (Firebase 쓰기 없음)
