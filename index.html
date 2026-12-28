@@ -255,6 +255,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .cboard svg{pointer-events:none}
 /* 따라쓰기: 칸 아래에 흐린 글자 + 점선 십자 (칠한 것이 위에 보임) */
 .cboard .guide path{stroke:#F0A8A8;stroke-width:1;stroke-dasharray:4 4}
+.cboard .guide .pbox{fill:none;stroke:#F0A8A8;stroke-width:1.5}
 /* 영어 공책 4줄: 파란 줄, 가운데 점선, 빨간 기준선 */
 .cboard .guide .nb{stroke:#9EC5E8;stroke-dasharray:none}.cboard .guide .nb.d{stroke-dasharray:4 4}.cboard .guide .nb.r{stroke:#F0A8A8}
 .cboard .guide .nbx{fill:#D6D6D6;text-anchor:start;dominant-baseline:alphabetic}
@@ -265,6 +266,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 @media (orientation:portrait){.colorm .pl{grid-template-columns:1fr}.colorm .pll,.colorm .pll .ctab{flex-direction:row;flex-wrap:wrap}.colorm .pll .ctab{width:100%}.modal.colorm .pll{max-height:none}.colorm .lgrid{grid-template-columns:repeat(13,46px)}}
 .lgrid{display:grid;grid-template-columns:repeat(5,46px);gap:6px}
 .pll .chipb.lt{min-height:46px;padding:0;font-size:22px;white-space:nowrap}
+.pll .chipb.lt.w{grid-column:span 2;font-size:16px}
 .cboard path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ctools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .sw{width:48px;height:48px;border:2px solid var(--ink)}
@@ -1016,6 +1018,11 @@ var COLOR_PICS=[
 "가나다라마바사아자차카타파하".split("").forEach(function(c,i){COLOR_PICS.push(["write"+i,c,"",c,"✏️ 한글 따라쓰기"])});
 "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(c,i){COLOR_PICS.push(["abc"+i,c,"",c,"🔤 ABC 따라쓰기"])});
 COLOR_PICS.push(["notebook","📒 영어 공책","","","🔤 ABC 따라쓰기"]);   // 글자판 위에 따로 표시 (탭은 A부터)
+// 포켓몬 이름 쓰기: [도감 번호, 이름]. 그림은 포켓몬코리아 도감 이미지를 그대로 불러옴 (저장소엔 안 넣음)
+// ponytail: 남의 서버 이미지 주소라 바뀌면 그림만 안 보임 (글자 따라쓰기는 그대로)
+[[25,"피카츄"],[1,"이상해씨"],[4,"파이리"],[7,"꼬부기"],[133,"이브이"],[39,"푸린"],[52,"나옹"],[54,"고라파덕"],
+ [143,"잠만보"],[151,"뮤"],[152,"치코리타"],[155,"브케인"],[158,"리아코"],[175,"토게피"],[393,"팽도리"]
+].forEach(function(x){COLOR_PICS.push(["poke"+x[0],x[1],"",x[1],"⚡ 포켓몬 쓰기"])});
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
 var BRUSH=[12,28,56];   // 붓 굵기 (캔버스 높이 800 기준)
 var CW=1200,CH=800;     // 도화지 3:2 가로형 (패드 가로 화면). 선 그림(200×200)은 가운데
@@ -1027,6 +1034,14 @@ function colorGuide(p){
   // 영어 공책: 줄 묶음마다 왼쪽에 흐린 대문자 A(윗줄~기준선)와 소문자 a(점선~기준선)로 쓰는 자리 표시
   var aa=function(y){return '<text class="nbx" x="6" y="'+(y+32)+'" style="font-size:41px">A</text><text class="nbx" x="40" y="'+(y+32)+'" style="font-size:31px">a</text>'};
   if(p[0]==="notebook")return svg([16,80,144].map(function(y){return nbLines(y,16)+aa(y)}).join(""));
+  // 포켓몬: 왼쪽 그림 + 오른쪽에 글자마다 점선 십자 칸
+  if(/^poke/.test(p[0])){
+    var n=p[3].length,c=Math.min(84,184/n),x0=112+(184-c*n)/2,y0=100-c/2,b="";
+    for(var i=0;i<n;i++){var x=x0+i*c;
+      b+='<rect class="pbox" x="'+x+'" y="'+y0+'" width="'+c+'" height="'+c+'"/><path d="M'+(x+c/2)+' '+y0+'v'+c+'M'+x+' 100h'+c+'"/>'+
+        '<text x="'+(x+c/2)+'" y="100" style="font-size:'+(c*.82)+'px">'+p[3][i]+'</text>'}
+    return svg('<image href="https://pokemonkorea.co.kr/public-assets/home/data/data1_www/newdata/pokedex/full/'+("000"+p[0].slice(4)).slice(-4)+'01.png" x="4" y="45" width="104" height="110"/>'+b);
+  }
   if(abc)return svg(nbLines(35,45)+'<text x="150" y="125" style="font-size:128px;dominant-baseline:alphabetic">'+p[3]+'</text>');
   return p[3]?svg('<path d="M150 0V200M0 100H300"/><text x="150" y="100">'+p[3]+'</text>'):'';
 }
@@ -1036,7 +1051,7 @@ function renderColor(){
   var u=ui.color,p=COLOR_PICS[u.p];
   // 묶음(색칠/한글/ABC) 탭을 먼저 고르면 그 묶음 그림·글자만 아래에 (탭 = 그 묶음 첫 그림으로)
   var grp=function(q){return q[4]||"🖍 색칠"},g=grp(p);
-  var picBtn=function(q,j){return '<button class="chipb'+(q[3]?" lt":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'};
+  var picBtn=function(q,j){return '<button class="chipb'+(q[3]?" lt":"")+((q[3]||"").length>1?" w":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'};
   modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll"><div class="ctab">'+
     COLOR_PICS.map(function(q,j){var qg=grp(q);if(j&&grp(COLOR_PICS[j-1])===qg)return '';
       return '<button class="chipb'+(qg===g?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(qg===g)+'">'+qg+'</button>'}).join("")+'</div>'+
