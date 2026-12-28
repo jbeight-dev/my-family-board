@@ -493,6 +493,7 @@ function render(){
       '<button class="tool k4'+(tmr.end?" on":"")+'" data-a="timer" id="tmrBtn">'+tmrLabel()+'</button>'+
       dropMenu("abc","🔤 영어",MORE_LINKS.map(function(l){return '<a class="ddi" role="menuitem" data-a="menuLink" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>'}).join(""),false,"k3")+
       '<a class="tool k5" href="https://www.xn--hc0b31egs0aeja412a.kr/" target="_blank" rel="noopener">🏫 유치원</a>'+
+      '<a class="tool k5" href="https://pokemonkorea.co.kr/pokedex" target="_blank" rel="noopener">📕 포켓몬 도감</a>'+
       dropMenu("set",ic("settings")+(ui.edit?" 편집 중":""),
         '<button class="ddi'+(ui.edit?" on":"")+'" role="menuitemcheckbox" aria-checked="'+ui.edit+'" data-a="edit"><span>'+ic("pencil")+' 편집 모드</span><b>'+(ui.edit?"켜짐":"꺼짐")+'</b></button>'+
         '<button class="ddi" role="menuitem" data-a="evNew"><span>📅 새 일정</span></button>'+
