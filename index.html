@@ -233,6 +233,10 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .modal .yt{width:100%;aspect-ratio:16/9;border:var(--b);min-width:0}
 .modal.playm{width:min(960px,100%)}
 .modal.colorm{width:min(1280px,100%)}
+/* 색칠하기는 화면 가득: 도화지는 남는 높이에 맞춤 (위 제목 + 아래 도구 두 줄 ≈ 230px) */
+.modalBg.full{padding:0}
+.modalBg.full .modal.colorm{width:100%;height:100%;max-height:none}
+.modalBg.full .cboard{width:min(100%,calc((100vh - 230px)*1.5));width:min(100%,calc((100dvh - 230px)*1.5))}
 .fl{font-size:15px;font-weight:700;color:var(--muted);margin-bottom:8px;font-family:var(--px)}
 .chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .chipb{padding:9px 12px;font-size:16px;min-height:46px}
@@ -761,7 +765,11 @@ modal.addEventListener("click",function(e){
     return;
   }
   if(ui.color){
-    if(a==="colorPic"){colorSave();ui.color.p=+v;renderColor();return}
+    if(a==="colorPic"){colorSave();
+      // 포켓몬 쓰기에 들어갈 때: 검정 + 가장 얇은 붓 (그 안에서 바꾼 건 다음 포켓몬에도 유지)
+      var poke=function(j){return /^poke/.test(COLOR_PICS[j][0])};
+      if(poke(+v)&&!poke(ui.color.p))ui.color={p:+v,c:"#212121",w:BRUSH[0],er:false};
+      ui.color.p=+v;renderColor();return}
     if(a==="colorPick"){ui.color.c=v;ui.color.er=false;colorTools();return}
     if(a==="colorSize"){ui.color.w=+v;colorTools();return}
     if(a==="colorErase"){ui.color.er=!ui.color.er;colorTools();return}
@@ -1052,7 +1060,7 @@ function renderColor(){
   // 묶음(색칠/한글/ABC) 탭을 먼저 고르면 그 묶음 그림·글자만 아래에 (탭 = 그 묶음 첫 그림으로)
   var grp=function(q){return q[4]||"🖍 색칠"},g=grp(p);
   var picBtn=function(q,j){return '<button class="chipb'+(q[3]?" lt":"")+((q[3]||"").length>1?" w":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'};
-  modal.innerHTML='<div class="modalBg" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll"><div class="ctab">'+
+  modal.innerHTML='<div class="modalBg full" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll"><div class="ctab">'+
     COLOR_PICS.map(function(q,j){var qg=grp(q);if(j&&grp(COLOR_PICS[j-1])===qg)return '';
       return '<button class="chipb'+(qg===g?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(qg===g)+'">'+qg+'</button>'}).join("")+'</div>'+
     // 묶음 안 버튼: 그림·공책은 한 줄씩, 따라쓰기 글자는 아래 격자에
