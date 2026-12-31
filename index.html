@@ -264,7 +264,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .cboard .guide .nb{stroke:#9EC5E8;stroke-dasharray:none}.cboard .guide .nb.d{stroke-dasharray:4 4}.cboard .guide .nb.r{stroke:#F0A8A8}
 .cboard .guide .nbx{fill:#D6D6D6;text-anchor:start;dominant-baseline:alphabetic}
 .cboard .guide .nbk{width:88px;height:96px}.cboard .guide .nbk path{stroke:#1A1A1A;stroke-dasharray:none}.cboard .guide .nbk text{font-family:var(--px);font-size:9px;fill:#1A1A1A;dominant-baseline:auto}
-.cboard .guide text.plab{font-family:var(--px);font-size:13px;font-weight:700;fill:#8A7F6A}.cboard .guide text.plab.op{font-size:28px;fill:#1A1A1A}.cboard .guide text.plab.sm{font-size:9px}
+.cboard .guide text.plab{font-family:var(--px);font-size:13px;font-weight:700;fill:#8A7F6A}.cboard .guide text.plab.op{font-size:28px;fill:#1A1A1A}.cboard .guide text.plab.q{fill:#1A1A1A}.cboard .guide text.plab.sm{font-size:9px}
 .cboard .guide text{font-family:var(--sans);font-weight:500;font-size:150px;fill:#E2E2E2;text-anchor:middle;dominant-baseline:central}
 .modal.colorm .pll{max-height:calc(100vh - 150px);overflow-y:auto;padding:2px 4px 4px 2px}
 .ctab{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:2px dashed var(--muted)}
@@ -1050,7 +1050,7 @@ COLOR_PICS.push(["notebook","📒 영어 공책","","","🔤 ABC 따라쓰기"])
 ["170","136","119"].forEach(function(n){COLOR_PICS.push(["place"+n,n,"",n,"🔢 자릿값"])});
 COLOR_PICS.push(["placeBlank","📝 빈 칸","","","🔢 자릿값"]);   // 빈 템플릿: 아이가 블록을 직접 그리고 숫자를 씀
 // 더하기: 10 친구를 모아 10명이면 100 친구로 바꿔 보기 (따라쓰기 글자가 없어서 그림처럼 한 줄 버튼)
-["60+80","47+38","25+36"].forEach(function(n){COLOR_PICS.push(["add"+n,n,"","","🔢 자릿값"])});
+["60+80","47+38","25+36","58+27","61+52","65+42","43+81","21+93","87+31","34+85","71+42","64+85","91+11","88+41","57+62","42+94","97+72","61+41","54+55","37+72","55+72","75+71","95+31","84+45","47+92"].forEach(function(n){COLOR_PICS.push(["add"+n,n,"","","🔢 자릿값"])});
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
 var BRUSH=[12,28,56];   // 붓 굵기 (캔버스 높이 800 기준)
 var CW=1200,CH=800;     // 도화지 3:2 가로형 (패드 가로 화면). 선 그림(200×200)은 가운데
@@ -1091,8 +1091,8 @@ function colorGuide(p){
       oc=ab[0]%10+ab[1]%10,tc=Math.floor(ab[0]/10)+Math.floor(ab[1]/10)+(oc>9?1:0),
       msg=(oc>9?"1 친구 "+oc+"명 → 10명은 10 친구 1명으로! (받아올림)":"")+(oc>9&&tc>9?" · ":"")+(tc>9?"10 친구 "+tc+"명 → 10명은 100 친구 1명으로!":""),
       cols=t>99?3:2,cw=300/cols,nm=["백의 자리","십의 자리","일의 자리"].slice(3-cols),b="";
-    b+='<text class="plab" x="70" y="12">'+ab[0]+'</text>'+num(ab[0],0)+'<text class="plab op" x="150" y="44">+</text>'+
-      '<text class="plab" x="230" y="12">'+ab[1]+'</text>'+num(ab[1],160)+
+    b+='<text class="plab q" x="70" y="12">'+ab[0]+'</text>'+num(ab[0],0)+'<text class="plab op" x="150" y="44">+</text>'+
+      '<text class="plab q" x="230" y="12">'+ab[1]+'</text>'+num(ab[1],160)+
       '<text class="plab'+(msg.length>30?" sm":"")+'" x="150" y="78">'+msg+'</text><path d="M0 88H300"/>';
     nm.forEach(function(n,i){var c=cw/2+i*cw,d=q[3-cols+i],pl=3-cols+i;
       b+='<text class="plab sm" x="'+c+'" y="98">'+n+'</text>'+(pl===2?(d>0?onesAt(+d,c,144,42/128):""):nest(d>0?[hundredSvg,tenFriendsSvg][pl](+d):"",i*cw+10,102,cw-20,42))+
