@@ -1050,7 +1050,7 @@ COLOR_PICS.push(["notebook","📒 영어 공책","","","🔤 ABC 따라쓰기"])
 ["170","136","119"].forEach(function(n){COLOR_PICS.push(["place"+n,n,"",n,"🔢 자릿값"])});
 COLOR_PICS.push(["placeBlank","📝 빈 칸","","","🔢 자릿값"]);   // 빈 템플릿: 아이가 블록을 직접 그리고 숫자를 씀
 // 더하기: 10 친구를 모아 10명이면 100 친구로 바꿔 보기 (따라쓰기 글자가 없어서 그림처럼 한 줄 버튼)
-["60+80","47+38"].forEach(function(n){COLOR_PICS.push(["add"+n,n,"","","🔢 자릿값"])});
+["60+80","47+38","25+36"].forEach(function(n){COLOR_PICS.push(["add"+n,n,"","","🔢 자릿값"])});
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
 var BRUSH=[12,28,56];   // 붓 굵기 (캔버스 높이 800 기준)
 var CW=1200,CH=800;     // 도화지 3:2 가로형 (패드 가로 화면). 선 그림(200×200)은 가운데
@@ -1071,12 +1071,13 @@ function colorGuide(p){
         '<text x="'+(x+c/2)+'" y="100" style="font-size:'+(c*.82)+'px">'+p[3][i]+'</text>'}
     return svg('<image href="'+pokeImg(p[0],"full")+'" x="4" y="45" width="104" height="110"/>'+b);
   }
+  var onesAt=function(n,cx,bot,k){var h=(n*10+20)*k,w=30*k;return onesSvg(n).replace("<svg ",'<svg class="nbk" x="'+(cx-w/2)+'" y="'+(bot-h)+'" width="'+w+'" height="'+h+'" ')};
   // 자릿값: 위 3칸(백·십·일)에 블록 그림, 아래 칸 3개에 흐린 숫자. ponytail: 백의 자리는 0/1만 그림, 200 이상 문제 생기면 판 여러 장
   if(/^place/.test(p[0])){
     var d=p[3]?("00"+p[3]).slice(-3):"   ",art=[d[0]>0?hundredSvg():"",d[1]>0?tenFriendsSvg(+d[1]):"",d[2]>0?onesSvg(+d[2]):""],b="";
     ["백의 자리","십의 자리","일의 자리"].forEach(function(t,i){var cx0=50+i*100;
       b+='<text class="plab" x="'+cx0+'" y="12">'+t+'</text>'+
-        art[i].replace("<svg ",'<svg class="nbk" x="'+(i*100+6)+'" y="18" width="88" height="96" ')+
+        (i===2&&art[2]?onesAt(+d[2],cx0,114,.75):art[i].replace("<svg ",'<svg class="nbk" x="'+(i*100+6)+'" y="18" width="88" height="96" '))+
         '<rect class="pbox" x="'+(cx0-30)+'" y="128" width="60" height="64"/><text x="'+cx0+'" y="160" style="font-size:56px">'+d[i]+'</text>'});
     return svg('<path d="M100 0V200M200 0V200"/>'+b);
   }
@@ -1094,7 +1095,7 @@ function colorGuide(p){
       '<text class="plab" x="230" y="12">'+ab[1]+'</text>'+num(ab[1],160)+
       '<text class="plab'+(msg.length>30?" sm":"")+'" x="150" y="78">'+msg+'</text><path d="M0 88H300"/>';
     nm.forEach(function(n,i){var c=cw/2+i*cw,d=q[3-cols+i],pl=3-cols+i;
-      b+='<text class="plab sm" x="'+c+'" y="98">'+n+'</text>'+nest(d>0?[hundredSvg,tenFriendsSvg,onesSvg][pl](+d):"",i*cw+10,102,cw-20,42)+
+      b+='<text class="plab sm" x="'+c+'" y="98">'+n+'</text>'+(pl===2?(d>0?onesAt(+d,c,144,42/128):""):nest(d>0?[hundredSvg,tenFriendsSvg][pl](+d):"",i*cw+10,102,cw-20,42))+
         '<rect class="pbox" x="'+(c-22)+'" y="150" width="44" height="46"/><text x="'+c+'" y="173" style="font-size:40px">'+d+'</text>';
       // 받아올림 표시: 올라간 1을 받은 자리 칸 왼쪽 위 작은 칸에
       if((pl===1&&oc>9)||(pl===0&&tc>9))b+='<rect class="pbox" x="'+(c-44)+'" y="150" width="18" height="18"/><text x="'+(c-35)+'" y="159" style="font-size:14px">1</text>'});
