@@ -2,14 +2,14 @@
 // 낱개 블록 크기는 모두 같음 → 일(초록 1칸), 십(파랑 10칸 막대), 백(빨강 10×10 판)을 크기로 비교
 export const PLACES = {
   ones:     { name: "일이", color: "#5BC46A", side: "#3E9A4C" },
-  tens:     { name: "십이", color: "#4FA3F7", side: "#2F7AC8" },
+  tens:     { name: "십이", color: "#FFD23F", side: "#D9A400", crown: true },
   hundreds: { name: "백이", color: "#F26B5B", side: "#C4473A" }
 };
-const INK = "#1A1A1A", S = 10;
+const INK = "#1A1A1A", S = 10, GOLD = "#F5A623", GEM = "#E53935";
 
-// cols×rows 블록 몸통 + 얼굴(맨 위 가운데) + 팔 + 발 + 머리 위 숫자
+// cols×rows 블록 몸통 + 얼굴(맨 위 가운데) + 팔 + 발 + 머리 위 숫자 (+ p.crown이면 머리에 왕관)
 function body(cols, rows, p, label) {
-  const W = cols * S, w = W + 20, h = rows * S + 20, x0 = 10, y0 = 15;
+  const k = p.crown ? 8 : 0, W = cols * S, w = W + 20, h = rows * S + 20 + k, x0 = 10, y0 = 15 + k;
   let r = "";
   for (let c = 0; c < cols; c++) for (let i = 0; i < rows; i++) {
     const x = x0 + c * S, y = y0 + i * S;
@@ -24,6 +24,11 @@ function body(cols, rows, p, label) {
        `<path d="M${x0} ${y0 + 5}h-4v-3M${x0 + W} ${y0 + 5}h4v-3" fill="none" stroke="${INK}"/>` +
        `<rect x="${x0 + 1}" y="${h - 5}" width="3" height="2" fill="${INK}"/><rect x="${x0 + W - 4}" y="${h - 5}" width="3" height="2" fill="${INK}"/>` +
        `<text x="${w / 2}" y="11" text-anchor="middle" font-size="9" font-weight="700" fill="${INK}">${label}</text>`;
+  if (k) {                                 // 왕관: 뾰족 3개 + 가운데 빨간 보석, 얼굴 블록 위
+    const cx = x0 + W / 2;
+    r += `<path d="M${cx - 5} ${y0}v-6l2.5 3 2.5-4 2.5 4 2.5-3v6z" fill="${GOLD}" stroke="${INK}" stroke-width=".6"/>` +
+         `<rect x="${cx - 1}" y="${y0 - 3}" width="2" height="2" fill="${GEM}"/>`;
+  }
   return { r, w, h };
 }
 const wrap = ({ r, w, h }, aria) => `<svg viewBox="0 0 ${w} ${h}" width="${w * 3}" shape-rendering="crispEdges" role="img" aria-label="${aria}">${r}</svg>`;
