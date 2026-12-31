@@ -1048,6 +1048,7 @@ COLOR_PICS.push(["notebook","📒 영어 공책","","","🔤 ABC 따라쓰기"])
 ].forEach(function(x){COLOR_PICS.push(["poke"+x[0],x[1],"",x[1],"⚡ 포켓몬 쓰기"])});
 // 자릿값: 백·십·일 칸에 블록 친구 + 아래 칸에 숫자 따라쓰기
 ["170","136","119"].forEach(function(n){COLOR_PICS.push(["place"+n,n,"",n,"🔢 자릿값"])});
+COLOR_PICS.push(["placeBlank","📝 빈 칸","","","🔢 자릿값"]);   // 빈 템플릿: 아이가 블록을 직접 그리고 숫자를 씀
 // 더하기: 10 친구를 모아 10명이면 100 친구로 바꿔 보기 (따라쓰기 글자가 없어서 그림처럼 한 줄 버튼)
 ["60+80","47+38"].forEach(function(n){COLOR_PICS.push(["add"+n,n,"","","🔢 자릿값"])});
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
@@ -1072,7 +1073,7 @@ function colorGuide(p){
   }
   // 자릿값: 위 3칸(백·십·일)에 블록 그림, 아래 칸 3개에 흐린 숫자. ponytail: 백의 자리는 0/1만 그림, 200 이상 문제 생기면 판 여러 장
   if(/^place/.test(p[0])){
-    var d=("00"+p[3]).slice(-3),art=[d[0]>0?hundredSvg():"",d[1]>0?tenFriendsSvg(+d[1]):"",d[2]>0?onesSvg(+d[2]):""],b="";
+    var d=p[3]?("00"+p[3]).slice(-3):"   ",art=[d[0]>0?hundredSvg():"",d[1]>0?tenFriendsSvg(+d[1]):"",d[2]>0?onesSvg(+d[2]):""],b="";
     ["백의 자리","십의 자리","일의 자리"].forEach(function(t,i){var cx0=50+i*100;
       b+='<text class="plab" x="'+cx0+'" y="12">'+t+'</text>'+
         art[i].replace("<svg ",'<svg class="nbk" x="'+(i*100+6)+'" y="18" width="88" height="96" ')+
