@@ -264,7 +264,7 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .cboard .guide .nb{stroke:#9EC5E8;stroke-dasharray:none}.cboard .guide .nb.d{stroke-dasharray:4 4}.cboard .guide .nb.r{stroke:#F0A8A8}
 .cboard .guide .nbx{fill:#D6D6D6;text-anchor:start;dominant-baseline:alphabetic}
 .cboard .guide .nbk{width:88px;height:96px}.cboard .guide .nbk path{stroke:#1A1A1A;stroke-dasharray:none}.cboard .guide .nbk text{font-family:var(--px);font-size:9px;fill:#1A1A1A;dominant-baseline:auto}
-.cboard .guide text.plab{font-family:var(--px);font-size:13px;font-weight:700;fill:#8A7F6A}
+.cboard .guide text.plab{font-family:var(--px);font-size:13px;font-weight:700;fill:#8A7F6A}.cboard .guide text.plab.op{font-size:28px;fill:#1A1A1A}.cboard .guide text.plab.sm{font-size:9px}
 .cboard .guide text{font-family:var(--sans);font-weight:500;font-size:150px;fill:#E2E2E2;text-anchor:middle;dominant-baseline:central}
 .modal.colorm .pll{max-height:calc(100vh - 150px);overflow-y:auto;padding:2px 4px 4px 2px}
 .ctab{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:2px dashed var(--muted)}
@@ -1047,7 +1047,9 @@ COLOR_PICS.push(["notebook","📒 영어 공책","","","🔤 ABC 따라쓰기"])
  [448,"루카리오"],[722,"나몰빼미"],[725,"냐오불"],[728,"누리공"],[778,"따라큐"],[906,"나오하"],[909,"뜨아거"],[912,"꾸왁스"]
 ].forEach(function(x){COLOR_PICS.push(["poke"+x[0],x[1],"",x[1],"⚡ 포켓몬 쓰기"])});
 // 자릿값: 백·십·일 칸에 블록 친구 + 아래 칸에 숫자 따라쓰기
-["170","136"].forEach(function(n){COLOR_PICS.push(["place"+n,n,"",n,"🔢 자릿값"])});
+["170","136","119"].forEach(function(n){COLOR_PICS.push(["place"+n,n,"",n,"🔢 자릿값"])});
+// 더하기: 10 친구를 모아 10명이면 100 친구로 바꿔 보기 (따라쓰기 글자가 없어서 그림처럼 한 줄 버튼)
+COLOR_PICS.push(["add60+80","60+80","","","🔢 자릿값"]);
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
 var BRUSH=[12,28,56];   // 붓 굵기 (캔버스 높이 800 기준)
 var CW=1200,CH=800;     // 도화지 3:2 가로형 (패드 가로 화면). 선 그림(200×200)은 가운데
@@ -1076,6 +1078,18 @@ function colorGuide(p){
         art[i].replace("<svg ",'<svg class="nbk" x="'+(i*100+6)+'" y="18" width="88" height="96" ')+
         '<rect class="pbox" x="'+(cx0-30)+'" y="128" width="60" height="64"/><text x="'+cx0+'" y="160" style="font-size:56px">'+d[i]+'</text>'});
     return svg('<path d="M100 0V200M200 0V200"/>'+b);
+  }
+  // 더하기 (몇십+몇십): 위에 두 수의 10 친구, 가운데 "10명 = 100", 아래 자릿값 칸 + 답 따라쓰기
+  if(/^add/.test(p[0])){
+    var ab=p[1].split("+"),t=+ab[0]+ +ab[1],q=("00"+t).slice(-3),nest=function(sv,x,y,w,h){return sv?sv.replace("<svg ",'<svg class="nbk" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '):""},
+      fr=function(n){return n%100/10?tenFriendsSvg(n%100/10):""},b="";
+    b+='<text class="plab" x="70" y="12">'+ab[0]+'</text>'+nest(fr(+ab[0]),0,16,140,48)+'<text class="plab op" x="150" y="44">+</text>'+
+      '<text class="plab" x="230" y="12">'+ab[1]+'</text>'+nest(fr(+ab[1]),160,16,140,48)+
+      '<text class="plab" x="150" y="78">10 친구 '+t/10+'명 → 10명은 100 친구 1명으로!</text><path d="M0 88H300"/>';
+    ["백의 자리","십의 자리","일의 자리"].forEach(function(n,i){var c=50+i*100;
+      b+='<text class="plab sm" x="'+c+'" y="98">'+n+'</text>'+nest([q[0]>0?hundredSvg():"",q[1]>0?tenFriendsSvg(+q[1]):"",""][i],i*100+10,102,80,42)+
+        '<rect class="pbox" x="'+(c-22)+'" y="150" width="44" height="46"/><text x="'+c+'" y="173" style="font-size:40px">'+q[i]+'</text>'});
+    return svg('<path d="M100 88V200M200 88V200"/>'+b);
   }
   if(abc)return svg(nbLines(35,45)+'<text x="150" y="125" style="font-size:128px;dominant-baseline:alphabetic">'+p[3]+'</text>');
   return p[3]?svg('<path d="M150 0V200M0 100H300"/><text x="150" y="100">'+p[3]+'</text>'):'';
