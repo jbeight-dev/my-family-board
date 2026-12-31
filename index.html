@@ -267,10 +267,14 @@ svg.px{display:block;flex:none;shape-rendering:crispEdges;filter:drop-shadow(1px
 .modal.colorm .pll{max-height:calc(100vh - 150px);overflow-y:auto;padding:2px 4px 4px 2px}
 .ctab{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:2px dashed var(--muted)}
 /* 패드 세로: 그림 고르는 버튼을 위로 올려 도화지가 가로 폭을 다 씀 */
-@media (orientation:portrait){.colorm .pl{grid-template-columns:1fr}.colorm .pll,.colorm .pll .ctab{flex-direction:row;flex-wrap:wrap}.colorm .pll .ctab{width:100%}.modal.colorm .pll{max-height:none}.colorm .lgrid{grid-template-columns:repeat(13,46px)}}
+@media (orientation:portrait){.colorm .pl{grid-template-columns:1fr}.colorm .pll,.colorm .pll .ctab{flex-direction:row;flex-wrap:wrap}.colorm .pll .ctab{width:100%}.modal.colorm .pll{max-height:none}.colorm .lgrid{grid-template-columns:repeat(13,46px)}.colorm .lgrid.pg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:76px;width:100%;overflow-x:auto;padding-bottom:6px}}
 .lgrid{display:grid;grid-template-columns:repeat(5,46px);gap:6px}
 .pll .chipb.lt{min-height:46px;padding:0;font-size:22px;white-space:nowrap}
-.pll .chipb.lt.w{grid-column:span 2;font-size:16px}
+/* 포켓몬: 그림 + 이름 타일 */
+.lgrid.pg{grid-template-columns:repeat(3,76px)}
+.pll .chipb.lt.pk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;font-size:13px;min-height:0}
+.chipb.pk img{width:56px;height:56px;object-fit:contain}
+.chipb:disabled{opacity:.4;pointer-events:none}
 .cboard path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ctools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .sw{width:48px;height:48px;border:2px solid var(--ink)}
@@ -772,11 +776,13 @@ modal.addEventListener("click",function(e){
       ui.color.p=+v;renderColor();return}
     if(a==="colorPick"){ui.color.c=v;ui.color.er=false;colorTools();return}
     if(a==="colorSize"){ui.color.w=+v;colorTools();return}
+    if(a==="colorUndo"){if(!undo.length||Object.keys(drawing).length)return;
+      cx.putImageData(undo.pop(),0,0);colorDirty=true;clearTimeout(colorT);colorT=setTimeout(colorSave,1200);colorTools();return}
     if(a==="colorErase"){ui.color.er=!ui.color.er;colorTools();return}
     if(a==="colorClear"){
       // 실수로 지우지 않게 두 번 눌러야 함
       if(el.dataset.sure!=="1"){el.dataset.sure="1";el.textContent="한 번 더 누르면 지워요";setTimeout(function(){if(el.isConnected){el.dataset.sure="";el.textContent="🗑️ 모두 지우기"}},3000);return}
-      el.dataset.sure="";el.textContent="🗑️ 모두 지우기";colorClear();return;
+      el.dataset.sure="";el.textContent="🗑️ 모두 지우기";undoPush();colorClear();return;
     }
     return;
   }
@@ -919,13 +925,15 @@ var PET_PANDA=[
  ["..KK...YY...KK..",".KKKK.YRRY.KKKK.",".KKKKYYYYYYKKKK.","L.KWWWWWWWWWWK.L","LLKWKKWWWWKKWKLL","LLKKKWKWWKWKKKLL","LLKWKKWWWWKKWKLL",".LKWWWWKKWWWWKL.",".LKPWWWWWWWWPKL.","..LKWWWWWWWWKL..",".KKKKWWWWWWKKKK.","KKKKKWYWWYWKKKKK",".KKKWWWWWWWWKKK.","..KWWWWWWWWWWK..","..KKKKWWWWKKKK..","...KKK....KKK..."]];
 var PET_FROG=[["................","......KKKK......",".....KWWWWK.....","....KWWLLWWK....","....KWLLLWWK....","...KWWWWWWWWK...","...KWWWWWLLWK...","...KLLWWWLLWK...","...KLLWWWWWWK...","...KWWWWWWWWK...","...KWWWLLWWWK...","....KWWLLWWK....","....KWWWWWWK....",".....KKKKKK.....","................","................"],["................","................","...KKK....KKK...","..KWWWK..KWWWK..","..KWKWKKKKWKWK..","..KWWWGGGGWWWK..","..KGGGGGGGGGGK..","..KGPGGGGGGPGK..","..KGGKGGGGKGGK..","..KGGGKKKKGGGK..","...KGGGGGGGGK...","..KGLLLLLLLLGK..","..KGGLLLLLLGGK..",".KGGKKKKKKKKGGK.",".KKKK......KKKK.","................"],["................","..KKKK....KKKK..",".KWWWWK..KWWWWK.",".KWKKWKKKKWKKWK.",".KWKKWGGGGWKKWK.",".KGWWGGGGGGWWGK.","KGGGGGGGGGGGGGGK","KGPGGGGGGGGGGPGK","KGGKGGGGGGGGKGGK","KGGGKKKKKKKKGGGK",".KGGGGGGGGGGGGK.",".KGLLLLLLLLLLGK.",".KGLLLLLLLLLLGK.",".KGGLLLLLLLLGGK.","KGGGKKKKKKKKGGGK","KKKKK......KKKKK"],["......Y..Y......","..KKKKYYYYKKKK..",".KWWWWK..KWWWWK.",".KWKKWKKKKWKKWK.",".KWKKWGGGGWKKWK.",".KGWWGGGGGGWWGK.","KGGGGGGGGGGGGGGK","KGPGGGGGGGGGGPGK","KGGKGGGGGGGGKGGK","KGGGKKKKKKKKGGGK",".KGGGGGGGGGGGGK.",".KGLLLLLLLLLLGK.",".KGLLLLLLLLLLGK.",".KGGLLLLLLLLGGK.","KGGGKKKKKKKKGGGK","KKKKK......KKKKK"],["..B...YRRY...B..","..KKKKYYYYKKKK..",".KWWWWK..KWWWWK.",".KWKKWKKKKWKKWK.",".KWKKWGGGGWKKWK.",".KGWWGGGGGGWWGK.","KGGGGGGGGGGGGGGK","KGPGGGGGGGGGGPGK","KGGKGGGGGGGGKGGK","KGGGKKKKKKKKGGGK",".KGGGGGGGGGGGGK.","BKGLLLLLLLLLLGKB","BKGLLLLLLLLLLGKB",".KGGLLLLLLLLGGK.","KGGGKKKKKKKKGGGK","KKKKK......KKKKK"]];
 var PET_DEER=[["................","......KKKK......",".....KWWWWK.....","....KWWOOWWK....","....KWOOOWWK....","...KWWWWWWWWK...","...KWWWWWOOWK...","...KOOWWWOOWK...","...KOOWWWWWWK...","...KWWWWWWWWK...","...KWWWOOWWWK...","....KWWOOWWK....","....KWWWWWWK....",".....KKKKKK.....","................","................"],["................","................","..KK........KK..",".KOOK......KOOK.",".KOPOKKKKKKOPOK.","..KKOOOOOOOOKK..","...KOOWOOWOOK...","...KOKOOOOKOK...","...KOOOOOOOOK...","...KOOWKKWOOK...","....KOWWWWOK....",".....KKKKKK.....","....KOOWWOOK....","....KOWOOWOK....","....KKK..KKK....","................"],[".N.N........N.N.",".NNN........NNN.","..N..........N..","..NN..KKKK..NN..",".KOONKOOOOKNOOK.",".KOPOKOOOOKOPOK.","..KKOOOOOOOOKK..","..KOOWOOOOWOOK..","..KOKKOOOOKKOK..","..KOOOOOOOOOOK..","..KOOOWKKWOOOK..","...KOOWWWWOOK...","....KKKKKKKK....","...KOOWWWWOOK...","...KOWOWWOWOK...","...KKK....KKK..."],[".N.N..Y..Y..N.N.",".NNN..YYYY..NNN.","..N...YYYY...N..","..NN..KKKK..NN..",".KOONKOOOOKNOOK.",".KOPOKOOOOKOPOK.","..KKOOOOOOOOKK..","..KOOWOOOOWOOK..","..KOKKOOOOKKOK..","..KOOOOOOOOOOK..","..KOOOWKKWOOOK..","...KOOWWWWOOK...","....KKKKKKKK....","...KOOWWWWOOK...","...KOWOWWOWOK...","...KKK....KKK..."],["BN.N..YRRY..N.NB",".NNN..YYYY..NNN.","..N...YYYY...N..","..NN..KKKK..NN..",".KOONKOOOOKNOOK.",".KOPOKOOOOKOPOK.","..KKOOOOOOOOKK..","..KOOWOOOOWOOK..","..KOKKOOOOKKOK..","..KOOOOOOOOOOK..",".BKOOOWKKWOOOKB.","B..KOOWWWWOOK..B","....KKKKKKKK....","...KOOWWWWOOK...","...KOWOWWOWOK...","...KKK....KKK..."]];
+var PET_UNICORN=[["................","......KKKK......",".....KWWWWK.....","....KWWPPWWK....","....KWUUUWWK....","...KWWWWWWWWK...","...KWWWWWUUWK...","...KPPWWWPPWK...","...KUUWWWWWWK...","...KWWWWWWWWK...","...KWWWUUWWWK...","....KWWPPWWK....","....KWWWWWWK....",".....KKKKKK.....","................","................"],["................",".......KK.......","......KYYK......","..KK..KYYK..KK..","..KWK.KKKK.KWK..","..KWWKWWWWKWWK..","..PKWWWWWWWWKP..",".PPKWKWWWWKWKPP.",".PUKWKWWWWKWKUP.","..UKWWWWWWWWKU..","..BKWPWWWWPWKB..","...KWWWKKWWWK...","....KWWWWWWK....","...KWWWWWWWWK...","...KWKKWWKKWK...","...KKK....KKK..."],["......KK........",".....KYYK.......",".....KYYK.......","......KYYK......","..KK..KYYK..KK..","..KWK.KKKK.KWK..",".PKWWKWWWWKWWKP.","PPPKWWWWWWWWKPPP","PUUKWKKWWKKWKUUP","UUBKWKKWWKKWKBUU",".BBKWPWWWWPWKBB.","...KWWWKKWWWK...","....KWWWWWWK....","..KWWWWWWWWWWK..","..KWWKKWWKKWWK..","..KKK......KKK.."],["......KK........",".....KYYK.......",".....KYYK.......","......KYYK......","..KK..KYYK..KK..","..KWK.KKKK.KWK..",".PKWWKWWWWKWWKP.","PPPKWWWWWWWWKPPP","PUUKWKKWWKKWKUUP","UUBKWKKWWKKWKBUU",".BBKWPWWWWPWKBB.","...KWWWKKWWWK...","....KWWWWWWK.PU.","..KWWWWWWWWWKUB.","..KWWKKWWKKWWKB.","..KKK......KKK.."],["B.....KK......B.","BB...KRRK....BB.","BBB..KYYK...BBB.","......KYYK......","..KK..KYYK..KK..","..KWK.KKKK.KWK..",".PKWWKWWWWKWWKP.","PPPKWWWWWWWWKPPP","PUUKWKKWWKKWKUUP","UUBKWKKWWKKWKBUU",".BBKWPWWWWPWKBB.","B..KWWWKKWWWK..B","....KWWWWWWK.PU.","..KWWWWWWWWWKUB.","..KWWKKWWKKWWKB.","..KKK......KKK.."]];
 // 펫 종류: 알에서 나온 펫은 펫 창의 🎲로 바꿈 (pets/{cid}.petId). 그림·기본 이름만 다르고 XP·단계 규칙은 같음
 var PET_KINDS={
   rabbit:{icon:"🐰",art:PET_RABBIT,baby:"아기 토끼",legend:"전설의 토끼",name:"토토",food:"🥕"},
   dragon:{icon:"🐲",art:PET_ART,baby:"아기 드래곤",legend:"전설의 드래곤",name:"용용이",food:"🍖"},
   panda:{icon:"🐼",art:PET_PANDA,baby:"아기 판다",legend:"전설의 판다",name:"팡팡",food:"🎋"},
   frog:{icon:"🐸",art:PET_FROG,baby:"아기 개구리",legend:"전설의 개구리",name:"개굴이",food:"🪰"},
-  deer:{icon:"🦌",art:PET_DEER,baby:"아기 사슴",legend:"전설의 사슴",name:"사슴이",food:"🍎"}};
+  deer:{icon:"🦌",art:PET_DEER,baby:"아기 사슴",legend:"전설의 사슴",name:"사슴이",food:"🍎"},
+  unicorn:{icon:"🦄",art:PET_UNICORN,baby:"아기 유니콘",legend:"전설의 유니콘",name:"유니",food:"🍓"}};
 var PET_DEFAULT={kid1:"rabbit"};
 function kindKey(cid){var k=(pets[cid]||{}).petId;return PET_KINDS[k]?k:PET_DEFAULT[cid]||"dragon"}
 function kindOf(cid){return PET_KINDS[kindKey(cid)]}
@@ -1029,13 +1037,18 @@ COLOR_PICS.push(["notebook","📒 영어 공책","","","🔤 ABC 따라쓰기"])
 // 포켓몬 이름 쓰기: [도감 번호, 이름]. 그림은 포켓몬코리아 도감 이미지를 그대로 불러옴 (저장소엔 안 넣음)
 // ponytail: 남의 서버 이미지 주소라 바뀌면 그림만 안 보임 (글자 따라쓰기는 그대로)
 [[25,"피카츄"],[1,"이상해씨"],[4,"파이리"],[7,"꼬부기"],[133,"이브이"],[39,"푸린"],[52,"나옹"],[54,"고라파덕"],
- [143,"잠만보"],[151,"뮤"],[152,"치코리타"],[155,"브케인"],[158,"리아코"],[175,"토게피"],[393,"팽도리"]
+ [143,"잠만보"],[151,"뮤"],[152,"치코리타"],[155,"브케인"],[158,"리아코"],[175,"토게피"],[393,"팽도리"],
+ [172,"피츄"],[26,"라이츄"],[2,"이상해풀"],[5,"리자드"],[6,"리자몽"],[8,"어니부기"],[9,"거북왕"],[35,"삐삐"],[37,"식스테일"],
+ [79,"야돈"],[92,"고오스"],[94,"팬텀"],[129,"잉어킹"],[130,"갸라도스"],[132,"메타몽"],[147,"미뇽"],[149,"망나뇽"],[150,"뮤츠"],
+ [134,"샤미드"],[135,"쥬피썬더"],[136,"부스터"],[196,"에브이"],[197,"블래키"],[470,"리피아"],[471,"글레이시아"],[700,"님피아"],
+ [448,"루카리오"],[722,"나몰빼미"],[725,"냐오불"],[728,"누리공"],[778,"따라큐"],[906,"나오하"],[909,"뜨아거"],[912,"꾸왁스"]
 ].forEach(function(x){COLOR_PICS.push(["poke"+x[0],x[1],"",x[1],"⚡ 포켓몬 쓰기"])});
 var PAINT=["#E53935","#FB8C00","#FDD835","#9CCC65","#43A047","#4FC3F7","#1E88E5","#283593","#8E24AA","#F48FB1","#8D6E63","#212121"];
 var BRUSH=[12,28,56];   // 붓 굵기 (캔버스 높이 800 기준)
 var CW=1200,CH=800;     // 도화지 3:2 가로형 (패드 가로 화면). 선 그림(200×200)은 가운데
 // 영어 공책 한 묶음: y부터 간격 g로 4줄 (윗줄, 가운데 점선, 빨간 기준선, 아랫줄)
 function nbLines(y,g){return '<path class="nb" d="M0 '+y+'H300"/><path class="nb d" d="M0 '+(y+g)+'H300"/><path class="nb r" d="M0 '+(y+2*g)+'H300"/><path class="nb" d="M0 '+(y+3*g)+'H300"/>'}
+function pokeImg(id,size){return "https://pokemonkorea.co.kr/public-assets/home/data/data1_www/newdata/pokedex/"+size+"/"+("000"+id.slice(4)).slice(-4)+"01.png"}
 // 판 밑그림: ABC = 공책 줄 1묶음 + 흐린 대문자(윗줄~기준선), 한글 = 점선 십자 + 흐린 글자, 영어 공책 = 줄 3묶음
 function colorGuide(p){
   var abc=/^abc/.test(p[0]),svg=function(x){return '<svg class="guide" viewBox="0 0 300 200" aria-hidden="true">'+x+'</svg>'};
@@ -1048,37 +1061,43 @@ function colorGuide(p){
     for(var i=0;i<n;i++){var x=x0+i*c;
       b+='<rect class="pbox" x="'+x+'" y="'+y0+'" width="'+c+'" height="'+c+'"/><path d="M'+(x+c/2)+' '+y0+'v'+c+'M'+x+' 100h'+c+'"/>'+
         '<text x="'+(x+c/2)+'" y="100" style="font-size:'+(c*.82)+'px">'+p[3][i]+'</text>'}
-    return svg('<image href="https://pokemonkorea.co.kr/public-assets/home/data/data1_www/newdata/pokedex/full/'+("000"+p[0].slice(4)).slice(-4)+'01.png" x="4" y="45" width="104" height="110"/>'+b);
+    return svg('<image href="'+pokeImg(p[0],"full")+'" x="4" y="45" width="104" height="110"/>'+b);
   }
   if(abc)return svg(nbLines(35,45)+'<text x="150" y="125" style="font-size:128px;dominant-baseline:alphabetic">'+p[3]+'</text>');
   return p[3]?svg('<path d="M150 0V200M0 100H300"/><text x="150" y="100">'+p[3]+'</text>'):'';
 }
+// 되돌리기: 한 번 긋기(또는 모두 지우기) 전 도화지를 쌓아 둠. 그림 바꾸면 비움
+// ponytail: 한 장 ≈ 4MB라 10번까지만. 더 필요하면 획 좌표 저장 방식으로
+var undo=[],UNDO_MAX=10;
+function undoPush(){undo.push(cx.getImageData(0,0,CW,CH));if(undo.length>UNDO_MAX)undo.shift();colorTools()}
 var cv=null,cx=null,drawing={},colorDirty=false,colorT=null,colorShown=null;
 function renderColor(){
   if(cv)colorSave();   // 다시 그리기 전에 칠한 것 저장
   var u=ui.color,p=COLOR_PICS[u.p];
   // 묶음(색칠/한글/ABC) 탭을 먼저 고르면 그 묶음 그림·글자만 아래에 (탭 = 그 묶음 첫 그림으로)
   var grp=function(q){return q[4]||"🖍 색칠"},g=grp(p);
-  var picBtn=function(q,j){return '<button class="chipb'+(q[3]?" lt":"")+((q[3]||"").length>1?" w":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+q[1]+'</button>'};
+  var picBtn=function(q,j){var pk=/^poke/.test(q[0]);return '<button class="chipb'+(q[3]?" lt":"")+(pk?" pk":"")+(j===u.p?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(j===u.p)+'"'+(q[3]?' aria-label="'+q[3]+' 따라쓰기"':'')+'>'+
+    (pk?'<img src="'+pokeImg(q[0],"mid")+'" alt="" loading="lazy">':'')+q[1]+'</button>'};
   modal.innerHTML='<div class="modalBg full" data-a="evClose"><div class="modal playm colorm">'+xBtn("evClose")+'<h3>색칠하기</h3><div class="pl"><div class="pll"><div class="ctab">'+
     COLOR_PICS.map(function(q,j){var qg=grp(q);if(j&&grp(COLOR_PICS[j-1])===qg)return '';
       return '<button class="chipb'+(qg===g?" on":"")+'" data-a="colorPic" data-v="'+j+'" aria-pressed="'+(qg===g)+'">'+qg+'</button>'}).join("")+'</div>'+
     // 묶음 안 버튼: 그림·공책은 한 줄씩, 따라쓰기 글자는 아래 격자에
     COLOR_PICS.map(function(q,j){return grp(q)===g&&!q[3]?picBtn(q,j):''}).join("")+
-    (COLOR_PICS.some(function(q){return grp(q)===g&&q[3]})?'<div class="lgrid">'+COLOR_PICS.map(function(q,j){return grp(q)===g&&q[3]?picBtn(q,j):''}).join("")+'</div>':'')+'</div>'+
+    (COLOR_PICS.some(function(q){return grp(q)===g&&q[3]})?'<div class="lgrid'+(/^poke/.test(p[0])?" pg":"")+'">'+COLOR_PICS.map(function(q,j){return grp(q)===g&&q[3]?picBtn(q,j):''}).join("")+'</div>':'')+'</div>'+
     '<div class="cbox"><div class="cboard">'+colorGuide(p)+'<canvas width="'+CW+'" height="'+CH+'" aria-label="'+(p[3]?p[3]+' 따라쓰기 판':'색칠 판')+'"></canvas><svg viewBox="0 0 200 200" aria-hidden="true"><path d="'+p[2]+'"/></svg></div>'+
     '<div class="ctools">'+PAINT.map(function(c){return '<button class="sw" data-a="colorPick" data-v="'+c+'" style="background:'+c+'" aria-label="색 '+c+'"></button>'}).join("")+'</div>'+
     '<div class="ctools">'+BRUSH.map(function(w,j){return '<button class="sz" data-a="colorSize" data-v="'+w+'" aria-label="붓 굵기 '+(j+1)+'"><i style="width:'+(w/3+4)+'px;height:'+(w/3+4)+'px"></i></button>'}).join("")+
-    '<button class="chipb" data-a="colorErase">'+ic("eraser")+' 지우개</button><button class="chipb" data-a="colorClear">🗑️ 모두 지우기</button>'+
+    '<button class="chipb" data-a="colorErase">'+ic("eraser")+' 지우개</button><button class="chipb" data-a="colorClear">🗑️ 모두 지우기</button><button class="chipb" data-a="colorUndo">↩️ 되돌리기</button>'+
     (p[3]&&(COLOR_PICS[u.p+1]||[])[3]?'<button class="chipb pri" data-a="colorPic" data-v="'+(u.p+1)+'">다음 글자 ▶</button>':'')+'</div></div></div></div></div>';
-  cv=modal.querySelector(".cboard canvas");cx=cv.getContext("2d");colorShown=null;drawing={};colorPaint();colorTools();
+  cv=modal.querySelector(".cboard canvas");cx=cv.getContext("2d");colorShown=null;drawing={};undo=[];colorPaint();colorTools();
+  var sel=modal.querySelector(".lgrid .on");if(sel)sel.scrollIntoView({block:"nearest",inline:"nearest"});   // 고른 글자·포켓몬이 목록에 보이게
   function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*CW/r.width,(e.clientY-r.top)*CH/r.height]}
   function seg(a,b){
     cx.globalCompositeOperation=ui.color.er?"destination-out":"source-over";
     cx.strokeStyle=ui.color.c;cx.lineWidth=ui.color.w;cx.lineCap="round";cx.lineJoin="round";
     cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0]+.01,b[1]);cx.stroke();   // +.01: 점만 찍어도 동그랗게
   }
-  cv.addEventListener("pointerdown",function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(err){}var q=pt(e);drawing[e.pointerId]=q;seg(q,q)});
+  cv.addEventListener("pointerdown",function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(err){}var q=pt(e);if(!Object.keys(drawing).length)undoPush();drawing[e.pointerId]=q;seg(q,q)});
   cv.addEventListener("pointermove",function(e){var a=drawing[e.pointerId];if(!a)return;var q=pt(e);seg(a,q);drawing[e.pointerId]=q});
   function end(e){if(!drawing[e.pointerId])return;delete drawing[e.pointerId];colorDirty=true;clearTimeout(colorT);colorT=setTimeout(colorSave,1200)}
   cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
@@ -1088,6 +1107,7 @@ function colorTools(){
   modal.querySelectorAll('[data-a="colorPick"]').forEach(function(b){b.classList.toggle("on",!u.er&&b.dataset.v===u.c)});
   modal.querySelectorAll('[data-a="colorSize"]').forEach(function(b){b.classList.toggle("on",+b.dataset.v===u.w)});
   var er=modal.querySelector('[data-a="colorErase"]');if(er)er.classList.toggle("on",u.er);
+  var ub=modal.querySelector('[data-a="colorUndo"]');if(ub)ub.disabled=!undo.length;
 }
 function colorId(){return COLOR_PICS[ui.color.p][0]}
 // 저장된 그림을 캔버스에 (이미 보이는 그림이면 그대로)
